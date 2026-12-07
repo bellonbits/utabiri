@@ -59,3 +59,10 @@ async def briefing_history(db: AsyncSession = Depends(get_db)):
             for b in rows
         ]
     }
+
+
+@router.post("/refresh")
+async def refresh_briefing(db: AsyncSession = Depends(get_db)):
+    from ..services import briefing as briefing_svc
+    b = await briefing_svc.generate_and_store(db)
+    return _dto(b)

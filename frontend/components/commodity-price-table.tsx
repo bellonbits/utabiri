@@ -1,10 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, type ApiCommodityPrice } from "@/lib/api";
+import { IMG } from "@/lib/data";
 import { fmtDate, fmtPriceKES } from "@/lib/live";
 import { SearchIcon } from "@/components/icons";
+
+function commodityImage(name: string): string {
+  const n = name.toLowerCase();
+  if (n.includes("maize") || n.includes("corn") || n.includes("wheat")) return IMG.maize;
+  if (n.includes("milk") || n.includes("dairy")) return "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("banana") || n.includes("matoke")) return "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("carrot")) return "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("tomato")) return "https://images.unsplash.com/photo-1546470427-e26264be0b0d?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("potato")) return "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("bean") || n.includes("gram")) return "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("rice")) return "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=160&q=75";
+  if (n.includes("onion")) return "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=160&q=75";
+  return IMG.maize;
+}
 
 export function CommodityPriceTable() {
   const [items, setItems] = useState<ApiCommodityPrice[]>([]);
@@ -18,7 +33,7 @@ export function CommodityPriceTable() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
+  const loadPrices = useCallback(() => {
     const params = new URLSearchParams({ per_page: "30" });
     if (commodity) params.set("commodity", commodity);
     if (county) params.set("county", county);
@@ -27,13 +42,28 @@ export function CommodityPriceTable() {
       .catch(() => {});
   }, [commodity, county]);
 
+  useEffect(() => {
+    loadPrices();
+  }, [loadPrices]);
+
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-extrabold tracking-tight">Commodity prices</h2>
-        <span className="text-xs font-semibold uppercase tracking-wider text-mut-2">
-          Source · KAMIS
-        </span>
+        <h2 className="font-[family-name:var(--font-editorial)] text-xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">
+          Commodity prices
+        </h2>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-mut">
+            Source · KAMIS / WFP
+          </span>
+          <button
+            type="button"
+            onClick={loadPrices}
+            className="rounded-full border border-line bg-panel px-2.5 py-1 text-[10px] font-bold text-[#0f172a] dark:text-white hover:border-brand/40 cursor-pointer"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -80,10 +110,24 @@ export function CommodityPriceTable() {
               {items.map((r) => (
                 <tr key={r.id} className="hover:bg-panel-2">
                   <td className="px-3 py-2.5 font-semibold">
-                    <Link href={`/commodities/${encodeURIComponent(r.commodity)}`} className="hover:text-accent-2">
-                      {r.commodity}
-                    </Link>
-                    {r.classification && <span className="text-mut-2"> · {r.classification}</span>}
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={commodityImage(r.commodity)}
+                        alt={r.commodity}
+                        className="h-8 w-8 rounded-lg object-cover border border-line shrink-0 bg-panel-2"
+                      />
+                      <div className="min-w-0">
+                        <Link
+                          href={`/commodities/${encodeURIComponent(r.commodity)}`}
+                          className="text-[#0f172a] dark:text-white hover:text-brand font-bold block truncate"
+                        >
+                          {r.commodity}
+                        </Link>
+                        {r.classification && (
+                          <span className="text-[11px] text-mut">{r.classification}</span>
+                        )}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 text-mut">{r.market}</td>
                   <td className="px-3 py-2.5 text-mut">{r.county}</td>

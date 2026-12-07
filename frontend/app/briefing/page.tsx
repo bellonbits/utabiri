@@ -3,6 +3,7 @@ import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { HealthScoreGauge } from "@/components/health-score-gauge";
 import type { ApiBriefing } from "@/lib/api";
+import { IMG } from "@/lib/data";
 import { fmtDate, serverApiUrl } from "@/lib/live";
 
 export const dynamic = "force-dynamic";
@@ -54,12 +55,28 @@ export default async function BriefingPage() {
     <div className="min-h-dvh">
       <Navbar />
       <main className="mx-auto max-w-screen-lg px-4 pb-24 pt-6 md:pb-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-mut-2">
-          Daily Economic Briefing · {fmtDate(b.created_at)}
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Kenya Economic Health Score</h1>
+        {/* Editorial Hero Cover */}
+        <div className="relative overflow-hidden border border-line bg-[#042a27] text-white mb-6">
+          <img
+            src={IMG.nairobi}
+            alt="Nairobi Kenya Economic Briefing"
+            className="h-44 sm:h-52 w-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a] via-[#080d1a]/50 to-transparent" />
+          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="rounded-full bg-[#d2ff3a] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0f172a]">
+                Daily Economic Briefing · {new Date().toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" })}
+              </span>
+              <h1 className="mt-2 font-[family-name:var(--font-editorial)] text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Kenya Economic Health Score
+              </h1>
+            </div>
+            <span className="text-xs font-mono text-slate-300">Last model run: {fmtDate(b.created_at)}</span>
+          </div>
+        </div>
 
-        <div className="mt-4 rounded-2xl border border-line bg-panel p-6">
+        <div className="border border-line bg-panel p-6">
           <HealthScoreGauge score={b.health_score} trend={b.score_trend} previousScore={b.previous_score} />
           <p className="mt-4 text-sm leading-relaxed text-mut">{b.executive_summary}</p>
           {b.key_drivers.length > 0 && (
