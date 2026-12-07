@@ -69,25 +69,26 @@ export function SpinTheWheelGame() {
     const radius = center - 30;
     const numSectors = SECTORS.length;
     const arc = (2 * Math.PI) / numSectors;
+    const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 
     ctx.clearRect(0, 0, w, h);
 
-    // Outer Bezel in clean light mode
+    // Outer Bezel in theme-aware mode
     ctx.save();
     ctx.translate(center, center);
 
     ctx.beginPath();
     ctx.arc(0, 0, radius + 20, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = isDark ? "#111a2e" : "#ffffff";
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "#ea580c";
+    ctx.strokeStyle = "#0a74cc";
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, radius + 10, 0, Math.PI * 2);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.14)" : "#e2e8f0";
     ctx.stroke();
 
     // Wheel Pins
@@ -171,6 +172,9 @@ export function SpinTheWheelGame() {
 
   useEffect(() => {
     drawWheel(rotationRef.current);
+    const onTheme = () => drawWheel(rotationRef.current);
+    window.addEventListener("utabiri-theme", onTheme);
+    return () => window.removeEventListener("utabiri-theme", onTheme);
   }, []);
 
   const spin = () => {
@@ -239,7 +243,7 @@ export function SpinTheWheelGame() {
   };
 
   return (
-    <div className="w-full border border-line bg-panel text-slate-900">
+    <div className="w-full border border-line bg-panel text-[#0f172a] dark:text-[#e2e8f0]">
       {/* Top Strip */}
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 overflow-x-auto bg-panel-2">
         <div className="flex items-center gap-2 shrink-0">

@@ -219,15 +219,16 @@ export function AviatorGame() {
     const render = () => {
       const w = (canvas.width = canvas.parentElement?.clientWidth || 700);
       const h = (canvas.height = 360);
+      const isDark = document.documentElement.classList.contains("dark");
 
-      // Light background matching website ink/panel
-      ctx.fillStyle = "#f8fafc";
+      // Theme-aware background matching Aqivo design tokens
+      ctx.fillStyle = isDark ? "#080d1a" : "#f8fafc";
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle radial sunburst in soft gray
+      // Subtle radial sunburst
       ctx.save();
       ctx.translate(40, h - 30);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
+      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(148, 163, 184, 0.15)";
       ctx.lineWidth = 1.5;
       for (let angle = 0; angle <= Math.PI / 2; angle += Math.PI / 32) {
         ctx.beginPath();
@@ -237,8 +238,8 @@ export function AviatorGame() {
       }
       ctx.restore();
 
-      // Horizontal baseline and dot markers in light mode
-      ctx.strokeStyle = "#cbd5e1";
+      // Horizontal baseline and dot markers
+      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.15)" : "#cbd5e1";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(30, h - 30);
@@ -246,14 +247,14 @@ export function AviatorGame() {
       ctx.stroke();
 
       for (let x = 60; x < w - 20; x += 50) {
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.28)" : "#94a3b8";
         ctx.beginPath();
         ctx.arc(x, h - 30, 2, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if (gameState === "WAITING") {
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
         ctx.font = "bold 13px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("WAITING FOR NEXT ROUND", w / 2, h / 2 - 25);
@@ -264,7 +265,7 @@ export function AviatorGame() {
 
         // Progress bar
         const barW = 200;
-        ctx.fillStyle = "#e2e8f0";
+        ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.12)" : "#e2e8f0";
         ctx.fillRect(w / 2 - barW / 2, h / 2 + 45, barW, 6);
         ctx.fillStyle = "#e11d48";
         ctx.fillRect(w / 2 - barW / 2, h / 2 + 45, barW * (countdown / 4), 6);
@@ -360,9 +361,9 @@ export function AviatorGame() {
         }
         ctx.restore();
 
-        // Center Multiplier display in clean dark slate
+        // Center Multiplier display
         ctx.textAlign = "center";
-        ctx.fillStyle = gameState === "CRASHED" ? "#e11d48" : "#0f172a";
+        ctx.fillStyle = gameState === "CRASHED" ? "#e11d48" : isDark ? "#ffffff" : "#0f172a";
         ctx.font = "900 64px sans-serif";
         ctx.fillText(
           gameState === "CRASHED" ? "FLEW AWAY!" : `${multiplier.toFixed(2)}x`,
@@ -385,7 +386,7 @@ export function AviatorGame() {
   }, [gameState, multiplier, countdown]);
 
   return (
-    <div className="w-full border border-line bg-panel text-slate-900">
+    <div className="w-full border border-line bg-panel text-[#0f172a] dark:text-[#e2e8f0]">
       {/* Top Strip: Brand & Live Multiplier Pills */}
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 overflow-x-auto bg-panel-2">
         <div className="flex items-center gap-2 shrink-0">

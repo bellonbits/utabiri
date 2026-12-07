@@ -295,12 +295,12 @@ export function ChessGame() {
   };
 
   return (
-    <div className="w-full border border-line bg-panel text-slate-900">
+    <div className="w-full border border-line bg-panel text-[#0f172a] dark:text-[#e2e8f0]">
       {/* Top Strip */}
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 overflow-x-auto bg-panel-2">
         <div className="flex items-center gap-2 shrink-0">
-          <span className="flex items-center gap-1.5 text-slate-900 font-black text-lg tracking-tight">
-            <CastleIcon className="h-5 w-5 text-amber-600" /> Chess Master
+          <span className="flex items-center gap-1.5 text-[#0f172a] dark:text-white font-black text-lg tracking-tight">
+            <CastleIcon className="h-5 w-5 text-amber-500" /> Chess Master
           </span>
           <span className="border border-line bg-panel text-slate-700 px-2 py-0.5 text-[10px] font-extrabold uppercase">
             Stockfish AI v16

@@ -21,12 +21,12 @@ const support = [
 
 export function Footer() {
   return (
-    <footer className="mt-10 border-t border-line bg-ink pb-28 md:pb-10">
+    <footer className="mt-10 border-t border-line bg-panel pb-28 md:pb-10">
       <div className="mx-auto max-w-screen-2xl px-4 pt-10">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_2fr_1fr_1fr]">
           {/* brand */}
           <div>
-            <Link href="/" className="flex items-center gap-2 text-slate-900">
+            <Link href="/" className="flex items-center gap-2 text-[#0f172a] dark:text-white">
               <Image
                 src="/logo-mark.png"
                 alt="Utabiri"
@@ -34,22 +34,22 @@ export function Footer() {
                 height={43}
                 className="h-10 w-auto"
               />
-              <span className="text-xl font-extrabold lowercase tracking-tight">
+              <span className="font-[family-name:var(--font-editorial)] text-xl font-extrabold lowercase tracking-tight">
                 utabiri
               </span>
             </Link>
             <p className="mt-3 text-sm font-semibold text-mut">
-              Kenya&apos;s Economic Forecast Platform
+              Kenya&apos;s Economic Forecast &amp; Sportsbook Platform
             </p>
             <p className="mt-1 max-w-xs text-xs leading-relaxed text-mut-2">
-              Commodity prices, macro indicators, and AI-generated commentary
-              and forecasts to help you understand Kenya&apos;s economy.
+              Commodity prices, macro indicators, AI-generated commentary, and
+              provably fair sportsbook &amp; arcade games. 18+ Responsible Gaming.
             </p>
           </div>
 
           {/* categories */}
           <div>
-            <h3 className="text-sm font-bold text-mut">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">
               Insights by category
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -59,7 +59,7 @@ export function Footer() {
                     href={`/insights?category=${encodeURIComponent(c.slug)}`}
                     className="group block"
                   >
-                    <span className="text-sm font-semibold text-slate-800 group-hover:text-accent-2">
+                    <span className="text-sm font-semibold text-[#0f172a] dark:text-slate-200 group-hover:text-brand">
                       {c.label}
                     </span>
                     <span className="block text-xs text-mut-2">
@@ -73,13 +73,13 @@ export function Footer() {
 
           {/* platform */}
           <div>
-            <h3 className="text-sm font-bold text-mut">Platform</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">Platform</h3>
             <ul className="mt-4 space-y-3">
               {platform.map((l) => (
                 <li key={l.label}>
                   <Link
                     href={l.href}
-                    className="text-sm font-medium text-slate-700 hover:text-accent-2"
+                    className="text-sm font-medium text-[#0f172a] dark:text-slate-300 hover:text-brand"
                   >
                     {l.label}
                   </Link>
@@ -90,13 +90,13 @@ export function Footer() {
 
           {/* support */}
           <div>
-            <h3 className="text-sm font-bold text-mut">Support &amp; Legal</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">Support &amp; Legal</h3>
             <ul className="mt-4 space-y-3">
               {support.map((l) => (
                 <li key={l.label}>
                   <a
                     href={l.href}
-                    className="text-sm font-medium text-slate-700 hover:text-accent-2"
+                    className="text-sm font-medium text-[#0f172a] dark:text-slate-300 hover:text-brand"
                   >
                     {l.label}
                   </a>

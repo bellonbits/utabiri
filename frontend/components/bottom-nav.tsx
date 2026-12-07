@@ -16,13 +16,15 @@ export function BottomNav() {
   const { count, toggleDrawer } = useBetslip();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="flex items-stretch justify-around">
         <li>
           <Link
             href="/sports"
             className={`flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold ${
-              pathname === "/" || pathname.startsWith("/sports") ? "text-accent-2" : "text-mut hover:text-slate-900"
+              pathname === "/" || pathname.startsWith("/sports")
+                ? "text-brand"
+                : "text-mut hover:text-[#0f172a] dark:hover:text-white"
             }`}
           >
             <HomeIcon width={18} height={18} />
@@ -33,7 +35,9 @@ export function BottomNav() {
           <Link
             href="/live"
             className={`flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold ${
-              pathname.startsWith("/live") ? "text-rose-600" : "text-mut hover:text-slate-900"
+              pathname.startsWith("/live")
+                ? "text-down"
+                : "text-mut hover:text-[#0f172a] dark:hover:text-white"
             }`}
           >
             <ActivityIcon width={18} height={18} className={pathname.startsWith("/live") ? "animate-pulse" : ""} />
@@ -44,7 +48,9 @@ export function BottomNav() {
           <Link
             href="/games"
             className={`flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold ${
-              pathname.startsWith("/games") ? "text-accent-2" : "text-mut hover:text-slate-900"
+              pathname.startsWith("/games")
+                ? "text-brand"
+                : "text-mut hover:text-[#0f172a] dark:hover:text-white"
             }`}
           >
             <GamepadIcon width={18} height={18} />
@@ -54,12 +60,12 @@ export function BottomNav() {
         <li>
           <button
             onClick={() => toggleDrawer(true)}
-            className="relative flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold text-mut hover:text-slate-900"
+            className="relative flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold text-mut hover:text-[#0f172a] dark:hover:text-white"
           >
             <div className="relative">
               <FileTextIcon width={18} height={18} />
               {count > 0 && (
-                <span className="absolute -top-1 -right-2 rounded-full bg-accent text-white px-1 text-[9px] font-black">
+                <span className="absolute -top-1 -right-2 rounded-full bg-[#d2ff3a] text-[#0f172a] px-1 text-[9px] font-black">
                   {count}
                 </span>
               )}
@@ -71,7 +77,9 @@ export function BottomNav() {
           <Link
             href="/account"
             className={`flex flex-col items-center gap-1 px-3 py-2 text-[10px] font-bold ${
-              pathname.startsWith("/account") ? "text-accent-2" : "text-mut hover:text-slate-900"
+              pathname.startsWith("/account")
+                ? "text-brand"
+                : "text-mut hover:text-[#0f172a] dark:hover:text-white"
             }`}
           >
             <UserIcon width={18} height={18} />

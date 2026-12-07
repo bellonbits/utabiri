@@ -21,20 +21,24 @@ async function getLatestBriefing(): Promise<ApiBriefing | null> {
 
 function BriefingTeaser({ briefing }: { briefing: ApiBriefing }) {
   const color = briefing.health_score >= 65 ? "text-up" : briefing.health_score >= 40 ? "text-gold" : "text-down";
-  const trendMark = briefing.score_trend === "up" ? "▲" : briefing.score_trend === "down" ? "▼" : "–";
+  const trendLabel = briefing.score_trend === "up" ? "Rising" : briefing.score_trend === "down" ? "Falling" : "Steady";
   return (
     <Link
       href="/briefing"
-      className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 transition hover:border-accent/50 hover:bg-panel-2"
+      className="flex items-center gap-4 border-b border-line bg-panel p-4 transition hover:bg-panel-2"
     >
-      <span className={`text-3xl font-extrabold ${color}`}>{briefing.health_score}</span>
+      <span className={`font-[family-name:var(--font-editorial)] text-3xl font-extrabold ${color}`}>
+        {briefing.health_score}
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-mut-2">
-          Daily Economic Briefing <span className={color}>{trendMark} {briefing.score_trend}</span>
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">
+          Daily Economic Briefing <span className={color}>· {trendLabel}</span>
         </p>
-        <p className="truncate text-sm font-bold">{briefing.executive_summary}</p>
+        <p className="truncate text-sm font-bold text-[#0f172a] dark:text-white">{briefing.executive_summary}</p>
       </div>
-      <span className="shrink-0 text-sm font-bold text-accent-2">View full report →</span>
+      <span className="shrink-0 rounded-full bg-[#d2ff3a] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0f172a]">
+        View Report
+      </span>
     </Link>
   );
 }

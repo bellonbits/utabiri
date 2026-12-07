@@ -1,30 +1,67 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-ink: #f8fafc;
-  --color-panel: #ffffff;
-  --color-panel-2: #f1f5f9;
-  --color-line: #e2e8f0;
-  --color-accent: #2563eb;
-  --color-accent-2: #1d4ed8;
-  --color-up: #16a34a;
-  --color-down: #dc2626;
-  --color-gold: #d97706;
-  --color-mut: #64748b;
-  --color-mut-2: #94a3b8;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: #0a74cc;
+  --color-brand-2: #085da6;
+  --color-volt: #d2ff3a;
+  --color-volt-hover: #dcff63;
+  --color-teal-dark: #042a27;
+  --color-warm: #ff6b35;
+
+  --color-ink: var(--surface-ink);
+  --color-panel: var(--surface-panel);
+  --color-panel-2: var(--surface-panel-2);
+  --color-line: var(--surface-line);
+  --color-accent: #0a74cc;
+  --color-accent-2: #085da6;
+  --color-up: #10b981;
+  --color-down: #ef4444;
+  --color-gold: #f59e0b;
+  --color-mut: var(--ink-mut);
+  --color-mut-2: var(--ink-mut-2);
+
+  --font-sans: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-space-grotesk), var(--font-jakarta), var(--font-inter), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --surface-ink: #f8fafc;
+  --surface-panel: #ffffff;
+  --surface-panel-2: #f4f5f7;
+  --surface-line: rgba(15, 23, 42, 0.08);
+  --ink-primary: #0f172a;
+  --ink-mut: #64748b;
+  --ink-mut-2: #94a3b8;
+}
+
+html.dark {
+  --surface-ink: #080d1a;
+  --surface-panel: #111a2e;
+  --surface-panel-2: #0b1222;
+  --surface-line: rgba(255, 255, 255, 0.10);
+  --ink-primary: #e2e8f0;
+  --ink-mut: #94a3b8;
+  --ink-mut-2: #64748b;
+  color-scheme: dark;
 }
 
 html {
-  background: #f8fafc;
+  background: var(--surface-ink);
   color-scheme: light;
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--surface-ink);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -47,9 +47,9 @@ function SportsContent() {
         {/* Center Main Content: Dense Match Rows & Tables */}
         <main className="flex-1 min-w-0 bg-panel border-r border-line pb-24 md:pb-12">
           {/* Table Header Strip */}
-          <div className="border-b border-line bg-panel-2 px-4 py-2 flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-800">
+          <div className="border-b border-line bg-panel-2 px-4 py-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#0f172a] dark:text-white">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-accent" />
+              <span className="h-2 w-2 rounded-full bg-brand" />
               <span>{sport.toUpperCase()} MATCHES & ODDS</span>
             </div>
             <span className="text-[11px] text-mut font-semibold">1 / X / 2</span>

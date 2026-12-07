@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { clearSession, useSession } from "@/lib/session";
-import { MenuIcon, SearchIcon, XIcon } from "@/components/icons";
+import { ArrowUpRightIcon, MenuIcon, SearchIcon, XIcon } from "@/components/icons";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
   { label: "Briefing", href: "/briefing" },
@@ -21,9 +23,9 @@ const links = [
 
 export function Navbar() {
   const user = useSession();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Close menu on route change (body scroll lock)
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -33,38 +35,49 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-screen-2xl items-center gap-4 px-4">
-          <Link href="/" onClick={close} className="flex items-center gap-2 text-slate-900">
+      <header className="sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-screen-2xl items-center gap-3 px-4">
+          <Link href="/" onClick={close} className="flex items-center gap-2 text-[#0f172a] dark:text-white shrink-0">
             <Image
               src="/logo-mark.png"
               alt="Utabiri"
               width={34}
               height={43}
               priority
-              className="h-9 w-auto"
+              className="h-8 w-auto"
             />
-            <span className="text-xl font-extrabold lowercase tracking-tight">
+            <span className="font-[family-name:var(--font-editorial)] text-xl font-extrabold lowercase tracking-tight">
               utabiri
             </span>
           </Link>
 
           <span className="hidden h-5 w-px bg-line md:block" />
 
-          <nav className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
-              <Link
-                key={l.label}
-                href={l.href}
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-mut transition hover:bg-panel hover:text-slate-900"
-              >
-                {l.label}
-              </Link>
-            ))}
+          <nav className="hidden items-center gap-0.5 md:flex overflow-x-auto no-scrollbar">
+            {links.map((l) => {
+              const active = pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href));
+              return (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition whitespace-nowrap ${
+                    active
+                      ? "bg-[#0f172a] text-white dark:bg-white dark:text-[#0f172a]"
+                      : "text-mut hover:bg-panel-2 hover:text-[#0f172a] dark:hover:text-white"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
             {user?.is_admin && (
               <Link
                 href="/admin"
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-gold transition hover:bg-panel"
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition whitespace-nowrap ${
+                  pathname.startsWith("/admin")
+                    ? "bg-[#042a27] text-[#d2ff3a]"
+                    : "text-gold hover:bg-panel-2"
+                }`}
               >
                 Admin
               </Link>
@@ -72,86 +85,92 @@ export function Navbar() {
           </nav>
 
           {/* desktop search */}
-          <div className="ml-auto hidden min-w-0 max-w-xs flex-1 items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 lg:flex">
-            <SearchIcon className="shrink-0 text-mut-2" width={16} height={16} />
+          <div className="ml-auto hidden min-w-0 max-w-[220px] flex-1 items-center gap-2 rounded-full border border-line bg-panel-2 px-3 py-1.5 xl:flex">
+            <SearchIcon className="shrink-0 text-mut-2" width={14} height={14} />
             <input
-              placeholder="Search everything"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-mut-2"
+              placeholder="Search markets & sports"
+              className="w-full bg-transparent text-xs outline-none placeholder:text-mut-2 text-[#0f172a] dark:text-white"
             />
-            <kbd className="rounded border border-line px-1.5 text-xs text-mut-2">/</kbd>
+            <kbd className="rounded border border-line px-1.5 text-[10px] text-mut-2">/</kbd>
           </div>
 
-          {/* desktop auth */}
-          {user ? (
-            <div className="hidden items-center gap-2 md:flex md:ml-auto lg:ml-0">
-              <Link
-                href="/profile"
-                className="max-w-[120px] truncate rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-900 hover:bg-panel-2"
-              >
-                {user.display_name}
-              </Link>
-              <button
-                onClick={() => clearSession()}
-                className="rounded-lg px-2 py-1.5 text-sm font-semibold text-mut transition hover:text-slate-900"
-              >
-                Logout
-              </button>
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 md:flex md:ml-auto lg:ml-0">
-              <Link
-                href="/login"
-                className="rounded-lg px-3 py-1.5 text-sm font-semibold text-mut transition hover:text-slate-900"
-              >
-                Log In
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-lg bg-gold px-4 py-1.5 text-sm font-bold text-slate-950 transition hover:brightness-105"
-              >
-                Sign Up
-              </Link>
-            </div>
-          )}
+          <div className="ml-auto flex items-center gap-2 xl:ml-0">
+            <ThemeToggle />
 
-          {/* hamburger */}
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className="ml-auto rounded-md p-2 text-mut hover:text-slate-900 md:ml-0 md:hidden"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <XIcon /> : <MenuIcon />}
-          </button>
+            {/* desktop auth */}
+            {user ? (
+              <div className="hidden items-center gap-2 md:flex">
+                <Link
+                  href="/account"
+                  className="max-w-[120px] truncate rounded-full border border-line bg-panel-2 px-3 py-1.5 text-xs font-bold text-[#0f172a] dark:text-white hover:border-brand/40"
+                >
+                  {user.display_name}
+                </Link>
+                <button
+                  onClick={() => clearSession()}
+                  className="rounded-full px-2.5 py-1.5 text-xs font-semibold text-mut transition hover:text-[#0f172a] dark:hover:text-white cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="hidden items-center gap-2 md:flex">
+                <Link
+                  href="/login"
+                  className="rounded-full px-3 py-1.5 text-xs font-bold text-mut transition hover:text-[#0f172a] dark:hover:text-white"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#d2ff3a] hover:bg-[#dcff63] pl-4 pr-1.5 py-1 text-[11px] font-bold uppercase tracking-[0.10em] text-[#0f172a] shadow-sm transition active:scale-95"
+                >
+                  <span>Get Started</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0f172a] text-white">
+                    <ArrowUpRightIcon width={12} height={12} />
+                  </span>
+                </Link>
+              </div>
+            )}
+
+            {/* hamburger */}
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              className="rounded-full p-2 text-mut hover:text-[#0f172a] dark:hover:text-white md:hidden"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <XIcon /> : <MenuIcon />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* mobile overlay menu */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          {/* backdrop */}
           <div className="absolute inset-0 bg-black/60" onClick={close} />
 
-          {/* slide-down panel */}
-          <div className="absolute inset-x-0 top-0 max-h-[90dvh] overflow-y-auto rounded-b-2xl border-b border-line bg-ink shadow-2xl">
-            {/* top bar */}
-            <div className="flex h-14 items-center gap-3 px-4">
-              <Link href="/" onClick={close} className="flex items-center gap-2 text-slate-900">
+          <div className="absolute inset-x-0 top-0 max-h-[90dvh] overflow-y-auto border-b border-line bg-panel shadow-2xl">
+            <div className="flex h-14 items-center gap-3 px-4 border-b border-line">
+              <Link href="/" onClick={close} className="flex items-center gap-2 text-[#0f172a] dark:text-white">
                 <Image src="/logo-mark.png" alt="Utabiri" width={28} height={35} className="h-8 w-auto" />
-                <span className="text-xl font-extrabold lowercase tracking-tight">utabiri</span>
+                <span className="font-[family-name:var(--font-editorial)] text-xl font-extrabold lowercase tracking-tight">utabiri</span>
               </Link>
-              <button onClick={close} className="ml-auto rounded-md p-2 text-mut hover:text-slate-900">
-                <XIcon />
-              </button>
+              <div className="ml-auto flex items-center gap-2">
+                <ThemeToggle />
+                <button onClick={close} aria-label="Close menu" className="rounded-full p-2 text-mut hover:text-[#0f172a] dark:hover:text-white">
+                  <XIcon />
+                </button>
+              </div>
             </div>
 
-            {/* nav links */}
-            <nav className="flex flex-col px-3 pb-2">
+            <nav className="flex flex-col px-3 py-2 divide-y divide-line">
               {links.map((l) => (
                 <Link
                   key={l.label}
                   href={l.href}
                   onClick={close}
-                  className="rounded-xl px-4 py-3.5 text-base font-semibold text-slate-900 hover:bg-panel-2"
+                  className="px-4 py-3 text-sm font-bold text-[#0f172a] dark:text-white hover:bg-panel-2"
                 >
                   {l.label}
                 </Link>
@@ -160,30 +179,29 @@ export function Navbar() {
                 <Link
                   href="/admin"
                   onClick={close}
-                  className="rounded-xl px-4 py-3.5 text-base font-semibold text-gold hover:bg-panel-2"
+                  className="px-4 py-3 text-sm font-bold text-gold hover:bg-panel-2"
                 >
                   Admin
                 </Link>
               )}
             </nav>
 
-            {/* auth section */}
-            <div className="border-t border-line px-4 py-4">
+            <div className="border-t border-line px-4 py-4 bg-panel-2">
               {user ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-bold">{user.display_name}</p>
+                    <p className="text-sm font-bold text-[#0f172a] dark:text-white">{user.display_name}</p>
                     <Link
-                      href="/settings"
+                      href="/account"
                       onClick={close}
-                      className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white"
+                      className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-white"
                     >
-                      Settings
+                      Account
                     </Link>
                   </div>
                   <button
                     onClick={() => { clearSession(); close(); }}
-                    className="mt-1 w-full rounded-xl border border-line py-3 text-sm font-semibold text-mut hover:text-slate-900"
+                    className="mt-1 w-full rounded-full border border-line bg-panel py-2.5 text-xs font-bold text-mut hover:text-[#0f172a] dark:hover:text-white"
                   >
                     Logout
                   </button>
@@ -193,16 +211,16 @@ export function Navbar() {
                   <Link
                     href="/login"
                     onClick={close}
-                    className="flex-1 rounded-xl border border-line py-3 text-center text-sm font-semibold hover:bg-panel-2"
+                    className="flex-1 rounded-full border border-line bg-panel py-2.5 text-center text-xs font-bold text-[#0f172a] dark:text-white hover:bg-panel-2"
                   >
                     Log In
                   </Link>
                   <Link
                     href="/register"
                     onClick={close}
-                    className="flex-1 rounded-xl bg-gold py-3 text-center text-sm font-bold text-slate-950"
+                    className="flex-1 rounded-full bg-[#d2ff3a] py-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#0f172a]"
                   >
-                    Sign Up
+                    Get Started
                   </Link>
                 </div>
               )}
