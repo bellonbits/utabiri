@@ -66,13 +66,13 @@ export function SportsSidebar({ activeSport = "football" }: { activeSport?: stri
       {/* Live Shortcut */}
       <Link
         href="/live"
-        className="flex items-center justify-between px-3 py-2.5 border-b border-line bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black transition"
+        className="flex items-center justify-between px-3 py-2.5 border-b border-line bg-rose-500/10 hover:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-xs font-extrabold transition"
       >
         <div className="flex items-center gap-2">
-          <ActivityIcon width={16} height={16} className="text-rose-600 animate-pulse" />
+          <ActivityIcon width={15} height={15} className="text-rose-600 dark:text-rose-400 animate-pulse" />
           <span>Live In-Play</span>
         </div>
-        <span className="rounded bg-rose-600 px-1.5 py-0.2 text-[10px] font-black text-white">
+        <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
           LIVE
         </span>
       </Link>
@@ -88,11 +88,13 @@ export function SportsSidebar({ activeSport = "football" }: { activeSport?: stri
               <Link
                 href={`/sports?sport=${s.id}`}
                 className={`flex items-center justify-between px-3 py-2 text-xs font-bold transition ${
-                  isCurrent ? "text-accent-2 bg-accent/5 font-black" : "text-slate-800 hover:bg-panel-2"
+                  isCurrent
+                    ? "text-brand bg-brand/5 font-extrabold"
+                    : "text-[#0f172a] dark:text-slate-200 hover:bg-panel-2"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Icon width={16} height={16} className={isCurrent ? "text-accent-2" : "text-mut"} />
+                  <Icon width={16} height={16} className={isCurrent ? "text-brand" : "text-mut"} />
                   <span>{s.name}</span>
                 </div>
               </Link>

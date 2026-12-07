@@ -95,12 +95,12 @@ export function MatchRow({ match }: { match: MatchData }) {
           <div className="flex-1 min-w-0">
             <Link
               href={`/sports/match/${match.id}`}
-              className="text-xs md:text-sm font-bold text-slate-900 hover:text-accent-2 block truncate"
+              className="text-xs md:text-sm font-bold text-[#0f172a] dark:text-white hover:text-brand block truncate"
             >
               <span>{match.home_team}</span>
-              {isLive && <span className="mx-1.5 font-black text-rose-600">{match.home_score}</span>}
+              {isLive && <span className="mx-1.5 font-mono font-black text-rose-600 dark:text-rose-400">{match.home_score}</span>}
               <span className="mx-1 text-mut font-normal">vs</span>
-              {isLive && <span className="mr-1.5 font-black text-rose-600">{match.away_score}</span>}
+              {isLive && <span className="mr-1.5 font-mono font-black text-rose-600 dark:text-rose-400">{match.away_score}</span>}
               <span>{match.away_team}</span>
             </Link>
           </div>
@@ -117,10 +117,10 @@ export function MatchRow({ match }: { match: MatchData }) {
                   key={o.id}
                   onClick={(e) => handleOddsClick(e, "1X2", o, match.market_1x2.market_id)}
                   disabled={match.is_suspended || match.market_1x2.suspended}
-                  className={`w-14 h-8 rounded flex items-center justify-between px-1.5 text-xs font-bold transition border ${
+                  className={`w-14 h-8 rounded flex items-center justify-between px-1.5 text-xs font-mono font-bold transition border cursor-pointer ${
                     active
-                      ? "bg-accent text-white border-accent font-black"
-                      : "bg-panel border-line text-slate-800 hover:bg-panel-2 hover:border-slate-400"
+                      ? "bg-brand text-white border-brand font-extrabold"
+                      : "bg-panel-2 border-line text-[#0f172a] dark:text-slate-100 hover:border-brand/50"
                   } disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   <span className="text-[10px] text-mut uppercase font-semibold">{o.name}</span>
