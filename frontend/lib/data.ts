@@ -2,7 +2,7 @@
  * All URLs verified reachable (HTTP 200) on 2026-06-11.
  * Thematic photos: Unsplash CDN (hotlinking permitted by Unsplash license).
  */
-const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&q=70`;
+const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1920&q=90`;
 export const IMG = {
   footballKick: u("1579952363873-27f3bade9f55"),
   stadium: u("1574629810360-7efbbe195018"),
