@@ -113,8 +113,8 @@ export function BetslipPanel({ isDesktop = false }: { isDesktop?: boolean }) {
     <aside
       className={`${
         isDesktop
-          ? "w-80 shrink-0 border-l border-line bg-panel flex flex-col h-[calc(100vh-3.5rem)] sticky top-14"
-          : "fixed inset-0 z-50 bg-black/60 flex justify-end"
+          ? "hidden lg:flex flex-col w-80 shrink-0 border-l border-line bg-panel h-[calc(100vh-3.5rem)] sticky top-14"
+          : "fixed inset-0 z-50 bg-black/60 flex justify-end lg:hidden"
       }`}
     >
       <div
@@ -127,10 +127,10 @@ export function BetslipPanel({ isDesktop = false }: { isDesktop?: boolean }) {
         {/* Betslip Header */}
         <div className="flex items-center justify-between border-b border-line px-4 py-3 bg-panel-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-900">
+            <span className="text-xs font-black uppercase tracking-wider text-[#0f172a] dark:text-white">
               Betslip
             </span>
-            <span className="rounded bg-accent px-1.5 py-0.5 text-[11px] font-black text-white">
+            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-black text-white">
               {count}
             </span>
           </div>
@@ -299,9 +299,9 @@ export function BetslipPanel({ isDesktop = false }: { isDesktop?: boolean }) {
             <button
               onClick={handlePlaceBet}
               disabled={isPlacing || count === 0}
-              className="w-full rounded-md bg-accent py-2.5 text-center text-sm font-black text-white hover:bg-accent-2 transition shadow-xs active:scale-98 disabled:opacity-50"
+              className="w-full rounded-full bg-[#d2ff3a] hover:bg-[#dcff63] py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-[#0f172a] transition shadow-sm active:scale-98 disabled:opacity-50 cursor-pointer"
             >
-              {isPlacing ? "Placing Bet…" : `PLACE BET (${stake} COINS)`}
+              {isPlacing ? "Placing Bet..." : `PLACE BET (${stake} COINS)`}
             </button>
 
             {/* Book a Bet share bar */}

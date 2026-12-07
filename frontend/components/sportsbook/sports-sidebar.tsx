@@ -62,7 +62,7 @@ export function SportsSidebar({ activeSport = "football" }: { activeSport?: stri
   };
 
   return (
-    <nav className="w-60 shrink-0 border-r border-line bg-panel flex flex-col h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto hidden md:flex">
+    <nav className="hidden md:flex flex-col w-60 shrink-0 border-r border-line bg-panel h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto">
       {/* Live Shortcut */}
       <Link
         href="/live"
