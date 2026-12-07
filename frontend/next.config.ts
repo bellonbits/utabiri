@@ -8,11 +8,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "upload.wikimedia.org" },
     ],
   },
-  // When BACKEND_ORIGIN is set (or defaulting to http://api:8000), proxy /backend/* to the
-  // FastAPI server so the browser only ever sees this site's HTTPS origin.
-  // Pair with NEXT_PUBLIC_API_URL=/backend.
+  // When BACKEND_ORIGIN is set (e.g. http://api:8000 in Docker), use it;
+  // otherwise proxy /backend/* to the live Utabiri FastAPI VPS so Vercel and local dev work out of the box.
   async rewrites() {
-    const backend = process.env.BACKEND_ORIGIN || "http://api:8000";
+    const backend = process.env.BACKEND_ORIGIN || "http://143.198.30.249:8000";
     return [{ source: "/backend/:path*", destination: `${backend}/:path*` }];
   },
 };

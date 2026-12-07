@@ -25,8 +25,7 @@ export type NseApiQuote = {
  * FastAPI backend runs the same scraper at /nse, so proxy through it then.
  */
 async function fromBackend(): Promise<NextResponse | null> {
-  const backend = process.env.BACKEND_ORIGIN;
-  if (!backend) return null;
+  const backend = process.env.BACKEND_ORIGIN || "http://143.198.30.249:8000";
   try {
     const r = await fetch(`${backend}/nse`, { next: { revalidate: 300 } });
     if (!r.ok) return null;
