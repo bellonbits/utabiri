@@ -33,13 +33,14 @@ from .routers import (
 )
 from .security import hash_password
 from .live_bootstrap import bootstrap_live_data
-from .services import briefing, kamis
+from .services import briefing, kamis, live_sports_sync
 
 UPLOAD_DIR = Path(os.environ.get("UPLOAD_DIR", "/data/uploads"))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 KAMIS_INGEST_INTERVAL_SECONDS = 12 * 60 * 60
 BRIEFING_INTERVAL_SECONDS = 24 * 60 * 60
+SPORTS_SYNC_INTERVAL_SECONDS = 60
 
 
 async def _migrate() -> None:
@@ -98,6 +99,17 @@ async def _briefing_scheduler() -> None:
         await asyncio.sleep(BRIEFING_INTERVAL_SECONDS)
 
 
+async def _sports_scheduler() -> None:
+    while True:
+        try:
+            async with SessionFactory() as db:
+                result = await live_sports_sync.sync_live_sports(db)
+            print(f"[utabiri] Live sports sync: {result}")
+        except Exception as e:
+            print(f"[utabiri] Live sports sync failed: {e!r}")
+        await asyncio.sleep(SPORTS_SYNC_INTERVAL_SECONDS)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
@@ -107,9 +119,11 @@ async def lifespan(app: FastAPI):
     await bootstrap_live_data()
     kamis_task = asyncio.create_task(_kamis_scheduler())
     briefing_task = asyncio.create_task(_briefing_scheduler())
+    sports_task = asyncio.create_task(_sports_scheduler())
     yield
     kamis_task.cancel()
     briefing_task.cancel()
+    sports_task.cancel()
 
 
 app = FastAPI(title="Utabiri API", version="0.2.0", lifespan=lifespan)

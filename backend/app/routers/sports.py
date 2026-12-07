@@ -230,3 +230,10 @@ async def get_jackpot(db: AsyncSession = Depends(get_db)):
             for m in matches
         ],
     }
+
+
+@router.post("/sync")
+async def trigger_sports_sync(db: AsyncSession = Depends(get_db)):
+    """Triggers a live sync from SportPesa Kenya (if reachable) or ESPN live scoreboard."""
+    from ..services.live_sports_sync import sync_live_sports
+    return await sync_live_sports(db)
