@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { IMG } from "@/lib/data";
 import { setSession, type SessionUser } from "@/lib/session";
 import { EyeIcon, MailIcon } from "@/components/icons";
 import { Notice } from "@/components/shell";
@@ -23,16 +24,37 @@ export function AuthScreen({ initialTab }: { initialTab: "signin" | "signup" }) 
         <AuthForms initialTab={initialTab} />
       </div>
 
-      {/* right: decorative fluid panel */}
-      <div className="relative hidden flex-1 overflow-hidden rounded-3xl bg-[#040b1e] lg:block">
-        <div className="absolute -left-24 top-8 h-[30rem] w-[30rem] rounded-full bg-accent/50 blur-3xl" />
-        <div className="absolute -right-16 top-1/3 h-[34rem] w-[34rem] rounded-full bg-[#4f8bff]/40 blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 h-80 w-80 rounded-full bg-[#7c3aed]/35 blur-3xl" />
-        <div className="absolute left-10 top-10 flex items-center gap-2 text-white">
-          <Image src="/logo-mark-light.png" alt="" width={30} height={38} className="h-9 w-auto" />
-          <span className="text-lg font-extrabold lowercase tracking-tight">utabiri</span>
+      {/* right: editorial Nairobi photography hero panel */}
+      <div className="relative hidden flex-1 overflow-hidden rounded-3xl bg-[#080d1a] lg:block">
+        <img
+          src={IMG.nairobi}
+          alt="Nairobi Kenya Skyline"
+          className="absolute inset-0 h-full w-full object-cover opacity-65"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a] via-[#080d1a]/50 to-[#042a27]/40" />
+
+        <div className="relative z-10 flex h-full flex-col justify-between p-10">
+          <div className="flex items-center gap-2 text-white">
+            <Image src="/logo-mark-light.png" alt="" width={30} height={38} className="h-9 w-auto" />
+            <span className="font-[family-name:var(--font-editorial)] text-lg font-extrabold lowercase tracking-tight">
+              utabiri
+            </span>
+          </div>
+
+          <div className="max-w-md space-y-3">
+            <span className="inline-block rounded-full bg-[#d2ff3a] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0f172a]">
+              Kenya Intelligence &amp; Sportsbook
+            </span>
+            <h2 className="font-[family-name:var(--font-editorial)] text-3xl font-extrabold leading-tight tracking-tight text-white">
+              Real-time market data, economic forecasts, and live sports.
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-200">
+              Track KAMIS commodity prices, NSE equities, Poisson sports analytics, and Save-opoly financial literacy in one workspace.
+            </p>
+          </div>
         </div>
-        <div className="absolute inset-x-10 bottom-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-center text-xs text-white/70 backdrop-blur">
+
+        <div className="absolute inset-x-10 bottom-6 z-10 rounded-2xl border border-white/15 bg-[#080d1a]/70 p-3.5 text-center text-xs text-white/80 backdrop-blur">
           © 2026 Utabiri. Kenya&apos;s economic forecast platform.
           See our{" "}
           <Link href="/terms" className="underline hover:text-white">
