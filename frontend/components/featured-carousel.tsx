@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, type ApiInsight } from "@/lib/api";
-import { fmtDate } from "@/lib/live";
-import { ChevronRightIcon, PulseIcon } from "@/components/icons";
+import { categoryImage, fmtDate } from "@/lib/live";
+import { ArrowUpRightIcon, ChevronRightIcon, PulseIcon } from "@/components/icons";
 
 function shortTitle(q: string): string {
-  return q.length > 30 ? `${q.slice(0, 28)}…` : q;
+  return q.length > 28 ? `${q.slice(0, 26)}...` : q;
 }
 
 const SENTIMENT_CLS: Record<string, string> = {
-  bullish: "text-up",
-  bearish: "text-down",
-  neutral: "text-mut",
+  bullish: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+  bearish: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25",
+  neutral: "bg-slate-500/10 text-mut border-line",
 };
 
 export function FeaturedCarousel() {
@@ -43,40 +43,81 @@ export function FeaturedCarousel() {
   const i = featured[idx % featured.length];
   const prev = featured[(idx - 1 + featured.length) % featured.length];
   const next = featured[(idx + 1) % featured.length];
+  const imgUrl = categoryImage(i.category);
 
   return (
     <section
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="rounded-2xl border border-line bg-panel p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-2">
-            <PulseIcon width={22} height={22} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-mut">
-              {i.kind === "forecast" ? "Forecast" : i.kind === "recommendation" ? "Recommendation" : "Commentary"}{" "}
-              <span className="text-mut-2">·</span> {i.category}
-            </p>
+      <div className="overflow-hidden border border-line bg-panel grid grid-cols-1 md:grid-cols-[260px_1fr]">
+        {/* Editorial Cover Image */}
+        <Link href={`/insights/${i.id}`} className="relative block h-44 md:h-full min-h-[190px] bg-panel-2 overflow-hidden group">
+          <img
+            src={imgUrl}
+            alt={i.title}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a]/75 via-[#080d1a]/20 to-transparent" />
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+            <span className="rounded-full bg-[#042a27] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#d2ff3a]">
+              {i.category}
+            </span>
+            <span className="text-[10px] font-bold text-white/90">{fmtDate(i.created_at)}</span>
+          </div>
+        </Link>
+
+        {/* Content Body */}
+        <div className="p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                  <PulseIcon width={14} height={14} />
+                </span>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">
+                  {i.kind === "forecast" ? "Forecast" : i.kind === "recommendation" ? "Recommendation" : "Commentary"}
+                </p>
+              </div>
+              {i.sentiment && (
+                <span
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    SENTIMENT_CLS[i.sentiment] || SENTIMENT_CLS.neutral
+                  }`}
+                >
+                  {i.sentiment}
+                </span>
+              )}
+            </div>
+
             <Link
               href={`/insights/${i.id}`}
-              className="mt-0.5 block text-xl font-extrabold tracking-tight hover:text-accent-2 sm:text-2xl"
+              className="mt-2 block font-[family-name:var(--font-editorial)] text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a] dark:text-white hover:text-brand transition"
             >
               {i.title}
             </Link>
-          </div>
-          {i.sentiment && (
-            <span className={`shrink-0 text-sm font-bold ${SENTIMENT_CLS[i.sentiment]}`}>
-              {i.sentiment}
-            </span>
-          )}
-        </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-mut">{i.body}</p>
-        <p className="mt-3 text-xs text-mut-2">{fmtDate(i.created_at)}</p>
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-mut line-clamp-3">
+              {i.body}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line">
+            <span className="text-[11px] font-medium text-mut-2">Kenya Economic Intelligence</span>
+            <Link
+              href={`/insights/${i.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#d2ff3a] hover:bg-[#dcff63] pl-3.5 pr-1.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0f172a] transition active:scale-95"
+            >
+              <span>Read Brief</span>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0f172a] text-white">
+                <ArrowUpRightIcon width={11} height={11} />
+              </span>
+            </Link>
+          </div>
+        </div>
       </div>
 
+      {/* Controls Strip */}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
           {featured.map((f, j) => (
@@ -84,8 +125,8 @@ export function FeaturedCarousel() {
               key={f.id}
               onClick={() => setIdx(j)}
               aria-label={`Show ${f.title}`}
-              className={`h-1.5 rounded-full transition-all ${
-                j === idx % featured.length ? "w-6 bg-accent" : "w-1.5 bg-line hover:bg-mut-2"
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                j === idx % featured.length ? "w-6 bg-brand" : "w-1.5 bg-line hover:bg-mut-2"
               }`}
             />
           ))}
@@ -93,17 +134,17 @@ export function FeaturedCarousel() {
         <div className="ml-auto flex items-center gap-2">
           <button
             onClick={() => setIdx((idx - 1 + featured.length) % featured.length)}
-            className="flex items-center gap-1 rounded-full border border-line bg-panel px-4 py-2 text-sm font-bold text-mut transition hover:border-slate-400 hover:text-slate-900"
+            className="flex items-center gap-1 rounded-full border border-line bg-panel px-3.5 py-1.5 text-xs font-bold text-mut transition hover:border-brand/40 hover:text-[#0f172a] dark:hover:text-white cursor-pointer"
           >
-            <ChevronRightIcon width={14} height={14} className="rotate-180" />
+            <ChevronRightIcon width={13} height={13} className="rotate-180" />
             {shortTitle(prev.title)}
           </button>
           <button
             onClick={() => setIdx((idx + 1) % featured.length)}
-            className="flex items-center gap-1 rounded-full border border-line bg-panel px-4 py-2 text-sm font-bold text-mut transition hover:border-slate-400 hover:text-slate-900"
+            className="flex items-center gap-1 rounded-full border border-line bg-panel px-3.5 py-1.5 text-xs font-bold text-mut transition hover:border-brand/40 hover:text-[#0f172a] dark:hover:text-white cursor-pointer"
           >
             {shortTitle(next.title)}
-            <ChevronRightIcon width={14} height={14} />
+            <ChevronRightIcon width={13} height={13} />
           </button>
         </div>
       </div>
