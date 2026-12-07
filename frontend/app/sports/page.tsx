@@ -25,16 +25,23 @@ function SportsContent() {
 
   const loadMatches = useCallback(() => {
     setLoading(true);
-    const params = new URLSearchParams({ sport });
-    if (tournamentId) params.set("tournament_id", tournamentId);
+    const params = new URLSearchParams();
     if (filter === "live") params.set("status", "live");
     if (filter === "upcoming") params.set("status", "upcoming");
 
-    api<{ items: MatchData[] }>(`/sports/matches?${params}`, { token: null })
-      .then((res) => setMatches(res.items || []))
+    fetch(`/api/live-fixtures?${params.toString()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((res) => {
+        const items: MatchData[] = res.items || [];
+        if (tournamentId) {
+          setMatches(items.filter((m) => m.tournament_id === tournamentId));
+        } else {
+          setMatches(items);
+        }
+      })
       .catch(() => setMatches([]))
       .finally(() => setLoading(false));
-  }, [sport, filter, tournamentId]);
+  }, [filter, tournamentId]);
 
   useEffect(() => {
     loadMatches();
@@ -43,10 +50,8 @@ function SportsContent() {
   const handleSync = async () => {
     setSyncing(true);
     try {
-      await api("/sports/sync", { method: "POST", token: null });
+      await api("/sports/sync", { method: "POST", token: null }).catch(() => null);
       loadMatches();
-    } catch {
-      // ignore sync errors
     } finally {
       setSyncing(false);
     }

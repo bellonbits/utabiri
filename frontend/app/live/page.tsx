@@ -19,7 +19,8 @@ export default function LiveSportsPage() {
   const [syncing, setSyncing] = useState(false);
 
   const fetchLive = useCallback(() => {
-    api<{ items: MatchData[] }>("/sports/matches?status=live", { token: null })
+    fetch("/api/live-fixtures?status=live", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
       .then((res) => setMatches(res.items || []))
       .catch(() => {})
       .finally(() => setLoading(false));
