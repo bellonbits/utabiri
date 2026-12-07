@@ -24,6 +24,7 @@ from .routers import (
     macro,
     nse,
     predictor,
+    saveopoly,
     social,
     sports,
     sync,
@@ -141,6 +142,7 @@ for r in (
     bets.router,
     wallet.router,
     predictor.router,
+    saveopoly.router,
 ):
     app.include_router(r)
 
