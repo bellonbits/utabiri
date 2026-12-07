@@ -16,7 +16,7 @@ from .. import ai
 router = APIRouter(tags=["trends"])
 
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3100")
-TTL_SECONDS = 1800  # refresh at most every 30 minutes
+TTL_SECONDS = 300  # refresh every 5 minutes for latest news
 
 _cache: dict[str, Any] = {"at": 0.0, "data": None}
 

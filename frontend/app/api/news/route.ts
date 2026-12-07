@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Kenyan news aggregator — trusted outlets only, refreshed every 5 minutes.
  * Stores: title, summary (short snippet), url, published_at, source, category.
@@ -118,7 +120,8 @@ export async function GET() {
     FEEDS.map(async (f) => {
       const r = await fetch(f.url, {
         headers: { "User-Agent": "Mozilla/5.0 (UtabiriNews)" },
-        next: { revalidate: 300 }, // 5 minutes
+        cache: "no-store",
+        signal: AbortSignal.timeout(6000),
       });
       if (!r.ok) return [] as NewsItem[];
       return parseItems(await r.text(), f).slice(0, 8);
@@ -139,6 +142,6 @@ export async function GET() {
 
   return NextResponse.json(
     { items, fetchedAt: new Date().toISOString() },
-    { headers: { "Cache-Control": "public, max-age=300" } },
+    { headers: { "Cache-Control": "no-store, max-age=0" } },
   );
 }

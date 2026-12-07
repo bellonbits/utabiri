@@ -23,10 +23,14 @@ function timeAgo(iso: string): string {
 function useNews(): NewsItem[] {
   const [items, setItems] = useState<NewsItem[]>([]);
   useEffect(() => {
-    fetch("/api/news")
-      .then((r) => r.json())
-      .then((d: { items?: NewsItem[] }) => setItems(d.items ?? []))
-      .catch(() => {});
+    const load = () =>
+      fetch("/api/news", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d: { items?: NewsItem[] }) => setItems(d.items ?? []))
+        .catch(() => {});
+    load();
+    const id = setInterval(load, 60_000);
+    return () => clearInterval(id);
   }, []);
   return items;
 }
