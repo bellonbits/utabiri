@@ -33,6 +33,7 @@ const FEEDS: Feed[] = [
   { source: "KBC", url: "https://www.kbc.co.ke/feed/" },
   { source: "Citizen Digital", url: gnews("citizen.digital"), viaGoogle: true },
   { source: "Kenyan Wallstreet", url: gnews("kenyanwallstreet.com"), viaGoogle: true, category: "Business" },
+  { source: "SportPesa Blog", url: "https://blog.ke.sportpesa.com/feed/", category: "Sports" },
 ];
 
 function gnews(site: string): string {

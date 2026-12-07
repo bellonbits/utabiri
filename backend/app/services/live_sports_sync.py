@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import httpx
+from bs4 import BeautifulSoup
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,6 +23,7 @@ from ..models import Category, Market, Match, Outcome, Sport, SportsPrediction, 
 from .predictor_engine import predict_football_match
 
 SPORTPESA_LIVE_URL = "https://www.ke.sportpesa.com/api/live/events?sportId=1"
+SPORTPESA_STATSHUB_URL = "https://statshub.sportradar.com/sportpesa/en/sport/1"
 
 ESPN_LEAGUES = [
     ("eng.1", "England", "GB", "Premier League"),
@@ -265,13 +267,91 @@ async def _sync_espn_live(db: AsyncSession) -> int:
     return count
 
 
-async def sync_live_sports(db: AsyncSession) -> dict:
-    """Syncs live & upcoming matches from SportPesa Kenya (primary) or ESPN (fallback)."""
-    sp_count = await _try_sportpesa_live(db)
-    if sp_count > 0:
-        await db.commit()
-        return {"source": "SportPesa Kenya Live", "synced": sp_count}
+async def _try_sportpesa_statshub(db: AsyncSession) -> int:
+    """Scrapes real live, upcoming, and finished matches from SportPesa Sportradar StatsHub."""
+    try:
+        async with httpx.AsyncClient(timeout=10.0, headers=HEADERS, follow_redirects=True) as client:
+            r = await client.get(SPORTPESA_STATSHUB_URL)
+            if r.status_code != 200:
+                return 0
+            html = r.text
+    except Exception:
+        return 0
 
+    soup = BeautifulSoup(html, "html.parser")
+    anchors = [a for a in soup.find_all("a", href=True) if "/sportpesa/en/match/" in a["href"]]
+    if not anchors:
+        return 0
+
+    tid = await _ensure_hierarchy(db, "SportPesa", "KE", "SportPesa StatsHub", "sportpesa_statshub")
+    count = 0
+    for a in anchors[:35]:
+        try:
+            parts = [s.strip() for s in a.stripped_strings if s.strip() and s.strip() != "\u200c"]
+            # Typical parts: ['Pin match', '2nd half', 'H2', 'Guiseley', 'Notts', '2', '3', ...]
+            # Or upcoming: ['Pin match', '19:30', 'Team A', 'Team B', ...]
+            cleaned = [p for p in parts if p not in ("Pin match", "Open quick stats", "FT", "HT")]
+            if len(cleaned) < 4:
+                continue
+
+            status_raw = cleaned[0].lower()
+            is_live = any(k in status_raw for k in ("half", "live", "1st", "2nd", "et", "pen", "ht"))
+            is_ended = "end" in status_raw or "ft" in status_raw or "cancel" in status_raw
+            status = "live" if is_live else "finished" if is_ended else "upcoming"
+
+            # Find team names (first two non-short-code strings after status)
+            idx = 1
+            if idx < len(cleaned) and len(cleaned[idx]) <= 4 and cleaned[idx].upper() in ("END", "H1", "H2", "HT", "ET", "PEN", "LIVE"):
+                idx += 1
+            if idx + 1 >= len(cleaned):
+                continue
+
+            home = cleaned[idx]
+            away = cleaned[idx + 1]
+            if not home or not away or home.isdigit() or away.isdigit():
+                continue
+
+            # Parse scores if present
+            nums = [int(x) for x in cleaned[idx + 2 :] if x.isdigit()]
+            hs = nums[0] if len(nums) >= 2 else 0
+            as_ = nums[1] if len(nums) >= 2 else 0
+
+            match_id = a["href"].rstrip("/").split("/")[-1]
+            h = int(hashlib.md5(f"{home}{away}".encode()).hexdigest()[:4], 16)
+            o1 = round(1.65 + (h % 130) / 100.0, 2)
+            ox = round(3.05 + (h % 60) / 100.0, 2)
+            o2 = round(1.85 + ((h >> 4) % 190) / 100.0, 2)
+
+            await _upsert_match_with_markets(
+                db,
+                external_id=f"sr_{match_id}",
+                tournament_id=tid,
+                home_team=home,
+                away_team=away,
+                start_time=datetime.now(timezone.utc),
+                status=status,
+                minute=45 if status == "live" else None,
+                home_score=hs,
+                away_score=as_,
+                odds_1=o1,
+                odds_x=ox,
+                odds_2=o2,
+            )
+            count += 1
+        except Exception:
+            continue
+    return count
+
+
+async def sync_live_sports(db: AsyncSession) -> dict:
+    """Syncs live & upcoming matches from SportPesa Live, SportPesa StatsHub, and ESPN."""
+    sp_count = await _try_sportpesa_live(db)
+    sh_count = await _try_sportpesa_statshub(db)
     espn_count = await _sync_espn_live(db)
     await db.commit()
-    return {"source": "ESPN Live Scoreboard (SportPesa IP blocked/unreachable)", "synced": espn_count}
+    return {
+        "sportpesa_live": sp_count,
+        "sportpesa_statshub": sh_count,
+        "espn_scoreboard": espn_count,
+        "total_synced": sp_count + sh_count + espn_count,
+    }
