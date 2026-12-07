@@ -21,8 +21,8 @@ const support = [
 
 export function Footer() {
   return (
-    <footer className="mt-10 border-t border-line bg-panel pb-28 md:pb-10">
-      <div className="mx-auto max-w-screen-2xl px-4 pt-10">
+    <footer className="mt-auto border-t border-line bg-panel pb-20 md:pb-6">
+      <div className="mx-auto max-w-screen-2xl px-4 pt-8">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_2fr_1fr_1fr]">
           {/* brand */}
           <div>
@@ -107,22 +107,22 @@ export function Footer() {
         </div>
 
         {/* bottom strip */}
-        <div className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-line pt-5 text-xs text-mut">
+        <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-line pt-4 text-xs text-mut">
           <span>© 2026 Utabiri</span>
           <span className="text-mut-2">·</span>
-          <Link href="/privacy" className="hover:text-slate-900">
+          <Link href="/privacy" className="hover:text-[#0f172a] dark:hover:text-white">
             Privacy
           </Link>
           <span className="text-mut-2">·</span>
-          <Link href="/terms" className="hover:text-slate-900">
+          <Link href="/terms" className="hover:text-[#0f172a] dark:hover:text-white">
             Terms of Use
           </Link>
           <span className="text-mut-2">·</span>
-          <a href="mailto:support@utabiri.co.ke" className="hover:text-slate-900">
+          <a href="mailto:support@utabiri.co.ke" className="hover:text-[#0f172a] dark:hover:text-white">
             support@utabiri.co.ke
           </a>
         </div>
-        <p className="mt-4 max-w-4xl text-xs leading-relaxed text-mut-2">
+        <p className="mt-3 max-w-4xl text-xs leading-relaxed text-mut-2">
           Utabiri provides AI-generated commentary, forecasts and
           recommendations for informational purposes only — this is not
           financial or agronomic advice. Commodity price data is sourced from

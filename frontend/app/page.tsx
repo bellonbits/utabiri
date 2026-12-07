@@ -47,12 +47,12 @@ export default async function Home() {
   const briefing = await getLatestBriefing();
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh flex flex-col">
       <Navbar />
       <CategoryTabs />
       <LiveTicker />
 
-      <main className="mx-auto max-w-screen-2xl px-4 pb-24 pt-4 md:pb-8">
+      <main className="flex-1 w-full mx-auto max-w-screen-2xl px-4 pb-10 pt-4 md:pb-8">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
           <div className="flex min-w-0 flex-col gap-5">
             {briefing && <BriefingTeaser briefing={briefing} />}

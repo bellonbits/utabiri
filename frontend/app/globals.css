@@ -48,6 +48,15 @@ html.dark {
   color-scheme: dark;
 }
 
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
 html {
   background: var(--surface-ink);
   color-scheme: light;
