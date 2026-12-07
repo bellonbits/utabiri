@@ -205,6 +205,7 @@ async function fetchSportPesaStatsHub(): Promise<MatchItem[]> {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const filterStatus = searchParams.get("status") || "";
+  const matchId = searchParams.get("id") || "";
 
   const [sh, eng, esp, ger, ita, ucl] = await Promise.all([
     fetchSportPesaStatsHub(),
@@ -216,6 +217,73 @@ export async function GET(request: Request) {
   ]);
 
   let items = [...sh, ...eng, ...esp, ...ger, ...ita, ...ucl];
+
+  if (matchId) {
+    const found = items.find((m) => m.id === matchId);
+    if (!found) {
+      return NextResponse.json({ error: "MATCH_NOT_FOUND" }, { status: 404 });
+    }
+    const o1 = found.market_1x2.outcomes[0]?.odds || 2.1;
+    const ox = found.market_1x2.outcomes[1]?.odds || 3.2;
+    const o2 = found.market_1x2.outcomes[2]?.odds || 3.3;
+    return NextResponse.json({
+      id: found.id,
+      sport_id: found.sport_id,
+      tournament_name: found.tournament_name,
+      home_team: found.home_team,
+      away_team: found.away_team,
+      start_time: found.start_time,
+      status: found.status,
+      minute: found.minute,
+      home_score: found.home_score,
+      away_score: found.away_score,
+      is_suspended: found.is_suspended,
+      markets: [
+        {
+          id: found.market_1x2.market_id,
+          name: "1X2 (Full Time)",
+          market_type: "1x2",
+          is_suspended: false,
+          outcomes: [
+            { id: `${found.id}_1`, name: `${found.home_team} (1)`, odds: o1, status: "active" },
+            { id: `${found.id}_x`, name: "Draw (X)", odds: ox, status: "active" },
+            { id: `${found.id}_2`, name: `${found.away_team} (2)`, odds: o2, status: "active" },
+          ],
+        },
+        {
+          id: `${found.id}_dc`,
+          name: "Double Chance",
+          market_type: "dc",
+          is_suspended: false,
+          outcomes: [
+            { id: `${found.id}_1x`, name: "1X", odds: Number(Math.max(1.12, o1 * 0.58).toFixed(2)), status: "active" },
+            { id: `${found.id}_12`, name: "12", odds: Number(Math.max(1.15, (o1 + o2) * 0.28).toFixed(2)), status: "active" },
+            { id: `${found.id}_x2`, name: "X2", odds: Number(Math.max(1.14, o2 * 0.56).toFixed(2)), status: "active" },
+          ],
+        },
+        {
+          id: found.market_ou.market_id,
+          name: "Total Goals O/U 2.5",
+          market_type: "ou",
+          is_suspended: false,
+          outcomes: [
+            { id: `${found.id}_o25`, name: "Over 2.5", odds: 1.85, status: "active" },
+            { id: `${found.id}_u25`, name: "Under 2.5", odds: 1.95, status: "active" },
+          ],
+        },
+        {
+          id: found.market_btts.market_id,
+          name: "Both Teams To Score (GG/NG)",
+          market_type: "btts",
+          is_suspended: false,
+          outcomes: [
+            { id: `${found.id}_by`, name: "Yes (GG)", odds: 1.78, status: "active" },
+            { id: `${found.id}_bn`, name: "No (NG)", odds: 2.02, status: "active" },
+          ],
+        },
+      ],
+    });
+  }
 
   if (filterStatus === "live") {
     items = items.filter((m) => m.status === "live");

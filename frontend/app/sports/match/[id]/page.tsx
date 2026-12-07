@@ -49,9 +49,18 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
   const { toggleSelection, isSelectionActive } = useBetslip();
 
   useEffect(() => {
-    api<MatchDetail>(`/sports/matches/${id}`, { token: null })
-      .then((res) => setMatch(res))
-      .catch(() => {});
+    if (id.startsWith("sr_") || id.startsWith("espn_")) {
+      fetch(`/api/live-fixtures?id=${encodeURIComponent(id)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (res && !res.error) setMatch(res);
+        })
+        .catch(() => {});
+    } else {
+      api<MatchDetail>(`/sports/matches/${id}`, { token: null })
+        .then((res) => setMatch(res))
+        .catch(() => {});
+    }
   }, [id]);
 
   const toggleSection = (marketId: string) => {
