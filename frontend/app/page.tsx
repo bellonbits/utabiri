@@ -15,8 +15,12 @@ import { serverApiUrl } from "@/lib/live";
 export const dynamic = "force-dynamic";
 
 async function getLatestBriefing(): Promise<ApiBriefing | null> {
-  const res = await fetch(`${serverApiUrl()}/briefing/latest`, { cache: "no-store" }).catch(() => null);
-  return res && res.ok ? res.json() : null;
+  try {
+    const res = await fetch(`${serverApiUrl()}/briefing/latest`, { cache: "no-store" });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 function BriefingTeaser({ briefing }: { briefing: ApiBriefing }) {
