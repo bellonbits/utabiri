@@ -470,11 +470,15 @@ def _synthesize_briefing_from_context(context: dict[str, Any]) -> dict[str, Any]
     if headlines:
         key_drivers.append(f"National media monitoring: '{headlines[0].get('title', '')[:80]}'")
 
-    comm_mention = f"with {prices[0].get('commodity')} trading at KES {prices[0].get('retail_price', 0):.2f}" if prices else "with staple crop yields active"
+    comm_mention = f"with {prices[0].get('commodity')} trading at KES {prices[0].get('retail_price', 0):.2f} in {prices[0].get('market', 'key')} markets" if prices else "with staple crop yields active across key corridors"
+    headline_note = f" Meanwhile, market sentiment is tracking live policy and business developments including '{headlines[0].get('title', '')[:90]}'." if headlines else ""
     exec_summary = (
-        f"Kenya's economic performance shows steady stability anchored by official annual inflation at {infl:.2f}% "
-        f"and real GDP expansion at {gdp:.2f}%. Live commodity market pricing from the Ministry of Agriculture ({comm_mention}) "
-        f"indicates active supply flow between rural production hubs and urban commercial centers."
+        f"Kenya's macroeconomic pulse remains resilient, anchored by official annual inflation at {infl:.2f}% "
+        f"and real GDP expansion tracking {gdp:.2f}% across agriculture, fintech, and regional logistics. "
+        f"Live KAMIS agricultural market telemetry ({comm_mention}) reflects steady harvest-to-market supply chains "
+        f"balancing wholesale farm-gate margins against urban retail demand.{headline_note} "
+        f"With foreign exchange buffers holding firm and credit conditions stabilizing, both county traders and institutional desks "
+        f"retain constructive visibility into Q4 consumer purchasing power."
     )
 
     return {

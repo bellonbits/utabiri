@@ -31,37 +31,57 @@ function BriefingTeaser({ briefing }: { briefing: ApiBriefing }) {
   return (
     <Link
       href="/briefing"
-      className="group grid grid-cols-1 sm:grid-cols-[150px_1fr] overflow-hidden border border-line bg-panel transition hover:bg-panel-2"
+      className="group grid grid-cols-1 sm:grid-cols-[190px_1fr] overflow-hidden border border-line bg-panel transition hover:bg-panel-2"
     >
-      <div className="relative h-28 sm:h-full bg-panel-2 overflow-hidden">
+      <div className="relative h-36 sm:h-full bg-panel-2 overflow-hidden">
         <img
           src={IMG.nairobi}
           alt="Kenya Economic Briefing"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a]/80 via-[#080d1a]/25 to-transparent" />
-        <div className="absolute bottom-2 left-2.5 flex items-baseline gap-1.5">
-          <span className={`font-[family-name:var(--font-editorial)] text-2xl font-extrabold text-white`}>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a]/85 via-[#080d1a]/30 to-transparent" />
+        <div className="absolute bottom-3 left-3 flex items-baseline gap-2">
+          <span className="font-[family-name:var(--font-editorial)] text-3xl font-extrabold text-white">
             {briefing.health_score}
           </span>
-          <span className="rounded-full bg-[#d2ff3a] px-2 py-0.5 text-[9px] font-bold uppercase text-[#0f172a]">
+          <span className="rounded-full bg-[#d2ff3a] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#0f172a]">
             {trendLabel}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 p-4 min-w-0">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">
-            Daily Economic Briefing · {todayLabel} <span className={color}>· {trendLabel}</span>
-          </p>
-          <p className="mt-1 line-clamp-2 text-sm font-bold text-[#0f172a] dark:text-white">
+      <div className="flex flex-col justify-between gap-3 p-4 sm:p-5 min-w-0">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mut">
+              Daily Economic Briefing · {todayLabel} <span className={color}>· {trendLabel}</span>
+            </p>
+            <span className="shrink-0 rounded-full bg-[#d2ff3a] px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0f172a]">
+              View Full Report
+            </span>
+          </div>
+          <p className="mt-2 text-sm font-bold leading-relaxed text-[#0f172a] dark:text-white">
             {briefing.executive_summary}
           </p>
+          {briefing.kenya_strengths?.length > 0 && (
+            <p className="mt-2 text-xs leading-relaxed text-mut">
+              Key outlook: {briefing.kenya_strengths[0]}. {briefing.key_drivers?.[0] ?? ""}
+            </p>
+          )}
         </div>
-        <span className="shrink-0 rounded-full bg-[#d2ff3a] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0f172a]">
-          View Report
-        </span>
+
+        {briefing.key_drivers?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-line">
+            {briefing.key_drivers.slice(0, 3).map((d) => (
+              <span
+                key={d}
+                className="rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-[10px] font-semibold text-mut truncate max-w-[260px]"
+              >
+                {d}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </Link>
   );

@@ -97,8 +97,11 @@ export function FeaturedCarousel() {
               {i.title}
             </Link>
 
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-mut line-clamp-3">
+            <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#0f172a]/85 dark:text-slate-200">
               {i.body}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-mut">
+              Market watch: Traders and households across Nairobi, Mombasa, Eldoret, and Kisumu should weigh regional supply shifts, CBK liquidity signals, and cross-border agricultural flows before locking in forward positions.
             </p>
           </div>
 
