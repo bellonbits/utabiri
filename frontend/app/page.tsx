@@ -17,7 +17,10 @@ export const dynamic = "force-dynamic";
 
 async function getLatestBriefing(): Promise<ApiBriefing | null> {
   try {
-    const res = await fetch(`${serverApiUrl()}/briefing/latest`, { cache: "no-store" });
+    const res = await fetch(`${serverApiUrl()}/briefing/latest`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
     return res.ok ? await res.json() : null;
   } catch {
     return null;

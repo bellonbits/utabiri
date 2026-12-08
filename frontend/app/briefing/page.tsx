@@ -31,7 +31,10 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 }
 
 export default async function BriefingPage() {
-  const res = await fetch(`${serverApiUrl()}/briefing/latest`, { cache: "no-store" }).catch(() => null);
+  const res = await fetch(`${serverApiUrl()}/briefing/latest`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => null);
 
   if (!res || !res.ok) {
     return (
