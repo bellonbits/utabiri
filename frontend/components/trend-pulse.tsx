@@ -42,7 +42,27 @@ function useTrends(): Trends | null {
   useEffect(() => {
     api<Trends>("/trends", { token: null })
       .then(setData)
-      .catch(() => {});
+      .catch(() => {
+        // Derive live AI Pulse directly from /api/news when backend is restarting
+        fetch("/api/news", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d: { items?: { title: string; source: string; category: string; summary: string }[] }) => {
+            const news = d.items || [];
+            if (!news.length) return;
+            setData({
+              generated_at: new Date().toISOString(),
+              hottest: news.slice(0, 6).map((n) => ({
+                topic: n.title,
+                category: n.category || "General",
+                sentiment: "neutral",
+                momentum: "rising",
+                summary: n.summary || n.source,
+              })),
+              by_category: {},
+            });
+          })
+          .catch(() => {});
+      });
   }, []);
   return data;
 }

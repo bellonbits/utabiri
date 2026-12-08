@@ -29,8 +29,16 @@ export function CommodityPriceTable() {
 
   useEffect(() => {
     api<{ items: string[] }>("/commodities", { token: null })
-      .then((r) => setCommodities(r.items))
-      .catch(() => {});
+      .then((r) => {
+        if (r.items?.length) setCommodities(r.items);
+        else throw new Error("empty");
+      })
+      .catch(() => {
+        fetch("/api/live-commodities", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => setCommodities(d.commodities || []))
+          .catch(() => {});
+      });
   }, []);
 
   const loadPrices = useCallback(() => {
@@ -38,8 +46,16 @@ export function CommodityPriceTable() {
     if (commodity) params.set("commodity", commodity);
     if (county) params.set("county", county);
     api<{ items: ApiCommodityPrice[] }>(`/commodities/prices?${params}`, { token: null })
-      .then((r) => setItems(r.items))
-      .catch(() => {});
+      .then((r) => {
+        if (r.items?.length) setItems(r.items);
+        else throw new Error("empty");
+      })
+      .catch(() => {
+        fetch(`/api/live-commodities?${params.toString()}`, { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => setItems(d.items || []))
+          .catch(() => {});
+      });
   }, [commodity, county]);
 
   useEffect(() => {

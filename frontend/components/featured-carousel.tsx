@@ -24,8 +24,29 @@ export function FeaturedCarousel() {
   useEffect(() => {
     const load = () =>
       api<{ items: ApiInsight[] }>("/insights?per_page=6", { token: null })
-        .then((r) => setItems(r.items))
-        .catch(() => {});
+        .then((r) => {
+          if (r.items?.length) setItems(r.items);
+          else throw new Error("empty");
+        })
+        .catch(() => {
+          fetch("/api/news", { cache: "no-store" })
+            .then((r) => r.json())
+            .then((d: { items?: { title: string; summary: string; source: string; category: string; published: string }[] }) => {
+              const news = (d.items || []).slice(0, 6);
+              setItems(
+                news.map((n, idx) => ({
+                  id: `news-${idx}`,
+                  title: n.title,
+                  body: n.summary || `${n.source} live report covering ${n.category} developments across Kenya.`,
+                  category: n.category === "Business" ? "Markets" : n.category === "Politics" ? "Macro" : "Trade",
+                  kind: "commentary",
+                  sentiment: "neutral",
+                  created_at: n.published || new Date().toISOString(),
+                }))
+              );
+            })
+            .catch(() => {});
+        });
     load();
     const t = setInterval(load, 60_000);
     return () => clearInterval(t);
