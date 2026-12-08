@@ -26,19 +26,12 @@ export function CommodityPriceTable() {
   const [commodities, setCommodities] = useState<string[]>([]);
   const [commodity, setCommodity] = useState("");
   const [county, setCounty] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     api<{ items: string[] }>("/commodities", { token: null })
-      .then((r) => {
-        if (r.items?.length) setCommodities(r.items);
-        else throw new Error("empty");
-      })
-      .catch(() => {
-        fetch("/api/live-commodities", { cache: "no-store" })
-          .then((r) => r.json())
-          .then((d) => setCommodities(d.commodities || []))
-          .catch(() => {});
-      });
+      .then((r) => setCommodities(Array.isArray(r.items) ? r.items : []))
+      .catch(() => setCommodities([]));
   }, []);
 
   const loadPrices = useCallback(() => {
@@ -47,14 +40,12 @@ export function CommodityPriceTable() {
     if (county) params.set("county", county);
     api<{ items: ApiCommodityPrice[] }>(`/commodities/prices?${params}`, { token: null })
       .then((r) => {
-        if (r.items?.length) setItems(r.items);
-        else throw new Error("empty");
+        setItems(Array.isArray(r.items) ? r.items : []);
+        setUnavailable(false);
       })
       .catch(() => {
-        fetch(`/api/live-commodities?${params.toString()}`, { cache: "no-store" })
-          .then((r) => r.json())
-          .then((d) => setItems(d.items || []))
-          .catch(() => {});
+        setItems([]);
+        setUnavailable(true);
       });
   }, [commodity, county]);
 
@@ -106,8 +97,14 @@ export function CommodityPriceTable() {
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
-          <p className="text-base font-bold">No price data yet</p>
-          <p className="mt-1 text-sm text-mut">KAMIS ingestion runs automatically — check back soon.</p>
+          <p className="text-base font-bold">
+            {unavailable ? "Commodity price data unavailable" : "No price data yet"}
+          </p>
+          <p className="mt-1 text-sm text-mut">
+            {unavailable
+              ? "Unable to reach the live commodity price feed right now."
+              : "KAMIS ingestion runs automatically — check back soon."}
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line bg-panel">

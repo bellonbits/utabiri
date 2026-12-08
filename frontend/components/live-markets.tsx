@@ -19,22 +19,34 @@ const NSE_WATCH = ["SCOM", "KCB", "EABL", "KPLC", "KUKZ", "UMME"];
 
 function useNseData() {
   const [nse, setNse] = useState<NseQuote[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     let alive = true;
     const load = () =>
       fetch("/api/nse")
-        .then((r) => r.json())
-        .then(
-          (d: { quotes?: NseQuote[] }) =>
-            alive &&
-            d.quotes &&
+        .then(async (r) => {
+          if (!r.ok) throw new Error("unavailable");
+          return r.json();
+        })
+        .then((d: { quotes?: NseQuote[] }) => {
+          if (!alive) return;
+          if (d.quotes?.length) {
             setNse(
               NSE_WATCH.map((s) =>
                 d.quotes!.find((q) => q.symbol === s),
               ).filter((q): q is NseQuote => Boolean(q)),
-            ),
-        )
-        .catch(() => {});
+            );
+            setUnavailable(false);
+          } else {
+            setNse([]);
+            setUnavailable(true);
+          }
+        })
+        .catch(() => {
+          if (!alive) return;
+          setNse([]);
+          setUnavailable(true);
+        });
     load();
     const t = setInterval(load, 300_000); // source updates ~5 min
     return () => {
@@ -42,7 +54,7 @@ function useNseData() {
       clearInterval(t);
     };
   }, []);
-  return nse;
+  return { nse, unavailable };
 }
 
 function useUsdKes() {
@@ -62,7 +74,15 @@ function useUsdKes() {
 
 /** Sidebar panel: live NSE Kenya quotes via /api/nse. */
 export function NseLive() {
-  const nse = useNseData();
+  const { nse, unavailable } = useNseData();
+
+  if (unavailable) {
+    return (
+      <div className="rounded-lg border border-dashed border-line bg-panel-2 p-4 text-center text-xs text-mut">
+        NSE market data unavailable
+      </div>
+    );
+  }
 
   if (!nse) {
     return (
@@ -116,8 +136,15 @@ export function NseLive() {
 
 /** Scrolling ticker under the category tabs — live NSE + USD/KES. */
 export function LiveTicker() {
-  const nse = useNseData();
+  const { nse, unavailable } = useNseData();
   const usdKes = useUsdKes();
+  if (unavailable) {
+    return (
+      <div className="flex h-10 items-center justify-center border-b border-line bg-ink px-4 text-xs text-mut">
+        {usdKes ? `USD/KES ${usdKes.toFixed(2)} · ` : ""}Live NSE ticker unavailable
+      </div>
+    );
+  }
   if (!nse) return <div className="h-10 border-b border-line bg-ink" />;
 
   const entries = [

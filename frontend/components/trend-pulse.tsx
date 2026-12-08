@@ -37,34 +37,21 @@ const MOMENTUM: Record<Hot["momentum"], string> = {
   cooling: "Cooling",
 };
 
-function useTrends(): Trends | null {
+function useTrends(): { data: Trends | null; unavailable: boolean } {
   const [data, setData] = useState<Trends | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     api<Trends>("/trends", { token: null })
-      .then(setData)
+      .then((d) => {
+        setData(d);
+        setUnavailable(false);
+      })
       .catch(() => {
-        // Derive live AI Pulse directly from /api/news when backend is restarting
-        fetch("/api/news", { cache: "no-store" })
-          .then((r) => r.json())
-          .then((d: { items?: { title: string; source: string; category: string; summary: string }[] }) => {
-            const news = d.items || [];
-            if (!news.length) return;
-            setData({
-              generated_at: new Date().toISOString(),
-              hottest: news.slice(0, 6).map((n) => ({
-                topic: n.title,
-                category: n.category || "General",
-                sentiment: "neutral",
-                momentum: "rising",
-                summary: n.summary || n.source,
-              })),
-              by_category: {},
-            });
-          })
-          .catch(() => {});
+        setData(null);
+        setUnavailable(true);
       });
   }, []);
-  return data;
+  return { data, unavailable };
 }
 
 /**
@@ -72,7 +59,16 @@ function useTrends(): Trends | null {
  * Pass `category` (Politics | Business | Sports) to focus a category page.
  */
 export function TrendPulse({ category }: { category?: string }) {
-  const data = useTrends();
+  const { data, unavailable } = useTrends();
+
+  if (unavailable) {
+    return (
+      <section className="rounded-xl border border-line bg-panel p-4">
+        <PulseHeader />
+        <p className="mt-3 text-xs text-mut">AI Trend Pulse data is currently unavailable.</p>
+      </section>
+    );
+  }
 
   if (!data) {
     return (

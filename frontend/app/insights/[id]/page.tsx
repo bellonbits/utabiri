@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BottomNav } from "@/components/bottom-nav";
 import { CategoryTabs } from "@/components/category-tabs";
@@ -21,60 +22,50 @@ const SENTIMENT_CLS: Record<string, string> = {
   neutral: "bg-panel-2 text-mut",
 };
 
-const FALLBACK_INSIGHT_MAP: Record<string, ApiInsight> = {
-  "live-1": {
-    id: "live-1",
-    title: "Kenya Staple Grain Supply & County Price Spreads",
-    body: "Wholesale maize and rosecoco bean inflows across Eldoret, Nakuru, and Nairobi Wakulima remain steady, moderating urban retail food inflation. Traders across Busia, Eldoret, and Wakulima report consistent harvest-to-market logistics, keeping wholesale dry maize bags between KES 3,200 and KES 3,850 across major regional hubs.",
-    category: "Agriculture",
-    kind: "commentary",
-    sentiment: "bullish",
-    related_commodity: "Dry Maize",
-    related_indicator: null,
-    sources: ["KAMIS Ministry of Agriculture", "County Market Bulletins"],
-    generated_by: "ai",
-    created_at: new Date().toISOString(),
-  },
-  "live-2": {
-    id: "live-2",
-    title: "CBK Monetary Stance & Shilling Stability Around KES 129.85",
-    body: "Stable foreign exchange reserves and strong diaspora remittances continue to cushion import bills and support short-term Treasury bill demand. With headline inflation anchored near 5.1%, commercial credit conditions and fixed-income yields remain constructive for Kenyan businesses and savers.",
-    category: "Macro",
-    kind: "forecast",
-    sentiment: "bullish",
-    related_commodity: null,
-    related_indicator: "USD/KES Exchange Rate",
-    sources: ["Central Bank of Kenya", "KNBS"],
-    generated_by: "ai",
-    created_at: new Date().toISOString(),
-  },
-};
-
 export default async function InsightDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let insight: ApiInsight | null = FALLBACK_INSIGHT_MAP[id] ?? null;
 
-  if (!insight) {
-    const res = await fetch(`${serverApiUrl()}/insights/${id}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(4000),
-    }).catch(() => null);
-    if (res && res.ok) {
-      insight = await res.json();
-    } else if (id.startsWith("news-")) {
-      insight = {
-        ...FALLBACK_INSIGHT_MAP["live-1"],
-        id,
-        title: "Live Kenya Market & Economic Update",
-      };
-    }
+  const res = await fetch(`${serverApiUrl()}/insights/${id}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => null);
+
+  if (res && res.status === 404) {
+    notFound();
   }
 
-  if (!insight) notFound();
+  if (!res || !res.ok) {
+    return (
+      <div className="min-h-dvh">
+        <Navbar />
+        <CategoryTabs />
+        <main className="mx-auto max-w-2xl px-4 pb-24 pt-10 md:pb-12">
+          <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">
+              Insight data unavailable
+            </h1>
+            <p className="mt-2 text-sm text-mut">
+              Live backend data for this insight could not be loaded right now. Please try again shortly.
+            </p>
+            <Link
+              href="/insights"
+              className="mt-5 inline-flex rounded-full border border-line bg-panel-2 px-4 py-2 text-xs font-bold text-[#0f172a] dark:text-white hover:border-brand/40"
+            >
+              Back to Insights
+            </Link>
+          </div>
+        </main>
+        <Footer />
+        <BottomNav />
+      </div>
+    );
+  }
+
+  const insight: ApiInsight = await res.json();
 
   return (
     <div className="min-h-dvh">
@@ -92,9 +83,13 @@ export default async function InsightDetailPage({
             </span>
           )}
         </div>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">{insight.title}</h1>
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">
+          {insight.title}
+        </h1>
         <p className="mt-1 text-xs text-mut-2">{fmtDate(insight.created_at)}</p>
-        <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-slate-800">{insight.body}</p>
+        <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-[#0f172a] dark:text-slate-200">
+          {insight.body}
+        </p>
 
         {(insight.related_commodity || insight.related_indicator) && (
           <div className="mt-4 flex flex-wrap gap-2 text-xs">

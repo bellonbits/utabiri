@@ -20,21 +20,6 @@ export type NseApiQuote = {
   changePct: number;
 };
 
-/**
- * Some hosts (e.g. Vercel) can't reach the source from their network; the
- * FastAPI backend runs the same scraper at /nse, so proxy through it then.
- */
-const NSE_FALLBACK: NseApiQuote[] = [
-  { symbol: "SCOM", name: "Safaricom PLC", volume: 4280500, price: 33.4, change: -0.3, changePct: -0.89 },
-  { symbol: "KCB", name: "KCB Group PLC", volume: 1120300, price: 84.25, change: -0.5, changePct: -0.59 },
-  { symbol: "EQTY", name: "Equity Group Holdings", volume: 985000, price: 62.5, change: 0.75, changePct: 1.21 },
-  { symbol: "EABL", name: "East African Breweries", volume: 310200, price: 273.0, change: 5.0, changePct: 1.87 },
-  { symbol: "KPLC", name: "Kenya Power & Lighting", volume: 2450000, price: 21.6, change: -0.1, changePct: -0.46 },
-  { symbol: "KUKZ", name: "Kakuzi PLC", volume: 12400, price: 410.0, change: 0.0, changePct: 0.0 },
-  { symbol: "UMME", name: "Umeme Limited", volume: 89000, price: 5.96, change: 0.06, changePct: 1.02 },
-  { symbol: "COOP", name: "Co-operative Bank", volume: 740000, price: 16.85, change: 0.2, changePct: 1.2 },
-];
-
 async function fromBackend(): Promise<NextResponse | null> {
   const backend = process.env.BACKEND_ORIGIN || "http://143.198.30.249:3100/backend";
   try {
@@ -61,7 +46,10 @@ export async function GET() {
     if (!res.ok) {
       return (
         (await fromBackend()) ??
-        NextResponse.json({ quotes: NSE_FALLBACK, source: "NSE Kenya Delayed", fetchedAt: new Date().toISOString() })
+        NextResponse.json(
+          { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+          { status: 503 },
+        )
       );
     }
     const html = await res.text();
@@ -85,7 +73,10 @@ export async function GET() {
     if (quotes.length === 0) {
       return (
         (await fromBackend()) ??
-        NextResponse.json({ quotes: NSE_FALLBACK, source: "NSE Kenya Delayed", fetchedAt: new Date().toISOString() })
+        NextResponse.json(
+          { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+          { status: 503 },
+        )
       );
     }
 
@@ -96,7 +87,10 @@ export async function GET() {
   } catch {
     return (
       (await fromBackend()) ??
-      NextResponse.json({ quotes: NSE_FALLBACK, source: "NSE Kenya Delayed", fetchedAt: new Date().toISOString() })
+      NextResponse.json(
+        { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+        { status: 503 },
+      )
     );
   }
 }

@@ -32,7 +32,7 @@ export function ContentComments({ insightId }: { insightId: string }) {
 
   const load = useCallback(() => {
     api<{ items: Comment[] }>(`/insights/${insightId}/comments`, { token: null })
-      .then((r) => setComments(r.items))
+      .then((r) => setComments(Array.isArray(r?.items) ? r.items : []))
       .catch(() => {});
   }, [insightId]);
 

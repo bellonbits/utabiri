@@ -20,36 +20,18 @@ export function FeaturedCarousel() {
   const [items, setItems] = useState<ApiInsight[]>([]);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     const load = () =>
       api<{ items: ApiInsight[] }>("/insights?per_page=6", { token: null })
         .then((r) => {
-          if (r.items?.length) setItems(r.items);
-          else throw new Error("empty");
+          setItems(Array.isArray(r.items) ? r.items : []);
+          setUnavailable(false);
         })
         .catch(() => {
-          fetch("/api/news", { cache: "no-store" })
-            .then((r) => r.json())
-            .then((d: { items?: { title: string; summary: string; source: string; category: string; published: string }[] }) => {
-              const news = (d.items || []).slice(0, 6);
-              setItems(
-                news.map((n, idx) => ({
-                  id: `news-${idx}`,
-                  title: n.title,
-                  body: n.summary || `${n.source} live report covering ${n.category} developments across Kenya.`,
-                  category: n.category === "Business" ? "Markets" : n.category === "Politics" ? "Macro" : "Trade",
-                  kind: "commentary" as const,
-                  sentiment: "neutral" as const,
-                  related_commodity: null,
-                  related_indicator: null,
-                  sources: [n.source],
-                  generated_by: "ai" as const,
-                  created_at: n.published || new Date().toISOString(),
-                }))
-              );
-            })
-            .catch(() => {});
+          setItems([]);
+          setUnavailable(true);
         });
     load();
     const t = setInterval(load, 60_000);
@@ -64,7 +46,19 @@ export function FeaturedCarousel() {
     return () => clearInterval(t);
   }, [paused, featured.length]);
 
-  if (featured.length === 0) return null;
+  if (featured.length === 0) {
+    if (!unavailable) return null;
+    return (
+      <section className="border border-dashed border-line bg-panel p-6 text-center">
+        <p className="text-sm font-bold text-[#0f172a] dark:text-white">
+          Featured insights unavailable
+        </p>
+        <p className="mt-1 text-xs text-mut">
+          Live insight feed could not be loaded right now.
+        </p>
+      </section>
+    );
+  }
   const i = featured[idx % featured.length];
   const prev = featured[(idx - 1 + featured.length) % featured.length];
   const next = featured[(idx + 1) % featured.length];
