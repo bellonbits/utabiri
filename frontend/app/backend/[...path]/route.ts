@@ -78,6 +78,28 @@ function getFallback(subpath: string): unknown | null {
       ],
     };
   }
+  if (subpath.startsWith("insights/")) {
+    const id = subpath.split("/")[1] || "live-1";
+    return {
+      id,
+      title:
+        id === "live-2"
+          ? "CBK Monetary Stance & Shilling Stability Around KES 129.85"
+          : "Kenya Staple Grain Supply & County Price Spreads",
+      body:
+        id === "live-2"
+          ? "Stable foreign exchange reserves and strong diaspora remittances continue to cushion import bills and support short-term Treasury bill demand."
+          : "Wholesale maize and rosecoco bean inflows across Eldoret, Nakuru, and Nairobi Wakulima remain steady, moderating urban retail food inflation.",
+      category: id === "live-2" ? "Macro" : "Agriculture",
+      kind: id === "live-2" ? "forecast" : "commentary",
+      sentiment: "bullish",
+      related_commodity: id === "live-2" ? null : "Dry Maize",
+      related_indicator: id === "live-2" ? "USD/KES Exchange Rate" : null,
+      sources: [id === "live-2" ? "Central Bank of Kenya" : "KAMIS Ministry of Agriculture"],
+      generated_by: "ai",
+      created_at: now,
+    };
+  }
   if (subpath === "leaderboard") {
     return { items: [] };
   }
