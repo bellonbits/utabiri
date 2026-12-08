@@ -59,7 +59,16 @@ async def _ensure_hierarchy(
     tourney_id = f"t_{league_slug.replace('.', '_')}"
     tourney = await db.get(Tournament, tourney_id)
     if not tourney:
-        db.add(Tournament(id=tourney_id, category_id=cat_id, name=league_name, slug=league_slug, display_order=1))
+        db.add(
+            Tournament(
+                id=tourney_id,
+                category_id=cat_id,
+                sport_id="football",
+                name=league_name,
+                slug=league_slug,
+                display_order=1,
+            )
+        )
         await db.flush()
     return tourney_id
 
