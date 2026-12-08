@@ -44,7 +44,7 @@ export function FeaturedCarousel() {
                   related_commodity: null,
                   related_indicator: null,
                   sources: [n.source],
-                  generated_by: "AI" as const,
+                  generated_by: "ai" as const,
                   created_at: n.published || new Date().toISOString(),
                 }))
               );
