@@ -23,7 +23,7 @@ export function HealthScoreGauge({
           strokeDasharray={c} strokeDashoffset={offset} strokeLinecap="round"
           transform="rotate(-90 70 70)"
         />
-        <text x="70" y="65" textAnchor="middle" fontSize="32" fontWeight="800" fill="white">{score}</text>
+        <text x="70" y="65" textAnchor="middle" fontSize="32" fontWeight="800" className="fill-[#0f172a] dark:fill-white">{score}</text>
         <text x="70" y="86" textAnchor="middle" fontSize="11" fill="var(--color-mut-2)">/ 100</text>
       </svg>
       <div>
