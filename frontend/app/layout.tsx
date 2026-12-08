@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Utabiri — Kenya's Economic Forecast & Sportsbook Platform",
   description:
-    "Commodity prices, macro indicators, AI-generated economic forecasts, and provably fair sportsbook & games.",
+    "Commodity prices, macro indicators, AI-generated economic forecasts, and Save-opoly financial literacy.",
   icons: {
     icon: "/logo-mark.png",
     apple: "/logo-mark.png",

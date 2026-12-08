@@ -182,9 +182,9 @@ export default function AccountPage() {
 
         {/* Responsible Gaming Hotline Banner */}
         <div className="border border-line bg-slate-900 text-stone-300 p-4 text-xs space-y-1">
-          <p className="font-bold text-white uppercase text-[11px]">Responsible Gaming Notice</p>
+          <p className="font-bold text-white uppercase text-[11px]">Responsible Betting Notice</p>
           <p className="text-mut-2">
-            Utabiri Bet is strictly 18+. Gaming can be addictive. If you or someone you know has a gambling problem,
+            Utabiri Sportsbook is strictly 18+. Betting can be addictive. If you or someone you know has a gambling problem,
             please seek guidance from the National Gambling Helpline (Kenya BCLB support): <strong>0800 720 000</strong>.
           </p>
         </div>

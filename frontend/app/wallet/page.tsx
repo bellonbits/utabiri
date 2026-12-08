@@ -114,7 +114,7 @@ export default function WalletPage() {
               <span>{balance.toLocaleString()} Coins</span>
             </div>
             <p className="text-[11px] text-mut mt-0.5">
-              1 KES = 1 Utabiri Virtual Coin. Provably fair gaming ledger.
+              1 KES = 1 Utabiri Virtual Coin. Virtual sportsbook ledger.
             </p>
           </div>
 

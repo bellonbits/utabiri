@@ -43,7 +43,7 @@ export function Footer() {
             </p>
             <p className="mt-1 max-w-xs text-xs leading-relaxed text-mut-2">
               Commodity prices, macro indicators, AI-generated commentary, and
-              provably fair sportsbook &amp; arcade games. 18+ Responsible Gaming.
+              educational Save-opoly financial literacy.
             </p>
           </div>
 
