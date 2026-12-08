@@ -21,27 +21,39 @@ export type NseApiQuote = {
 };
 
 async function fromBackend(): Promise<NextResponse | null> {
-  const backend = process.env.BACKEND_ORIGIN || "http://143.198.30.249:3100/backend";
-  try {
-    const r = await fetch(`${backend}/nse`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(3500),
-    });
-    if (!r.ok) return null;
-    return NextResponse.json(await r.json(), {
-      headers: { "Cache-Control": "public, max-age=300" },
-    });
-  } catch {
-    return null;
+  const origins = process.env.BACKEND_ORIGIN
+    ? [process.env.BACKEND_ORIGIN]
+    : ["http://143.198.30.249:8001", "http://143.198.30.249:3100/backend"];
+  for (const backend of origins) {
+    try {
+      const r = await fetch(`${backend}/nse`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!r.ok) continue;
+      const data = await r.json();
+      if (Array.isArray(data?.quotes) && data.quotes.length > 0) {
+        return NextResponse.json(data, {
+          headers: { "Cache-Control": "public, max-age=300" },
+        });
+      }
+    } catch {
+      // try next origin
+    }
   }
+  return null;
 }
 
 export async function GET() {
   try {
     const res = await fetch(SOURCE, {
-      headers: { "User-Agent": "Mozilla/5.0 (UtabiriBot; market data panel)" },
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      },
       next: { revalidate: 300 },
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
       return (

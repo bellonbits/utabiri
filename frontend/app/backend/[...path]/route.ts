@@ -2,45 +2,50 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const UPSTREAM = process.env.BACKEND_ORIGIN || "http://143.198.30.249:3100/backend";
+const UPSTREAMS = process.env.BACKEND_ORIGIN
+  ? [process.env.BACKEND_ORIGIN]
+  : ["http://143.198.30.249:8001", "http://143.198.30.249:3100/backend"];
 
 async function handle(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const subpath = path.join("/");
   const qs = req.nextUrl.search || "";
-  const target = `${UPSTREAM}/${subpath}${qs}`;
 
-  try {
-    const headers = new Headers();
-    const auth = req.headers.get("authorization");
-    const ct = req.headers.get("content-type");
-    if (auth) headers.set("authorization", auth);
-    if (ct) headers.set("content-type", ct);
+  const headers = new Headers();
+  const auth = req.headers.get("authorization");
+  const ct = req.headers.get("content-type");
+  if (auth) headers.set("authorization", auth);
+  if (ct) headers.set("content-type", ct);
 
-    const init: RequestInit = {
-      method: req.method,
-      headers,
-      cache: "no-store",
-      signal: AbortSignal.timeout(4500),
-    };
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      init.body = await req.text();
+  const reqBody = req.method !== "GET" && req.method !== "HEAD" ? await req.text() : undefined;
+
+  for (const base of UPSTREAMS) {
+    const target = `${base}/${subpath}${qs}`;
+    try {
+      const upstreamRes = await fetch(target, {
+        method: req.method,
+        headers,
+        body: reqBody,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (upstreamRes.status >= 500) continue;
+      const body = await upstreamRes.arrayBuffer();
+      return new NextResponse(body, {
+        status: upstreamRes.status,
+        headers: {
+          "content-type": upstreamRes.headers.get("content-type") || "application/json",
+        },
+      });
+    } catch {
+      // try next upstream
     }
-
-    const upstreamRes = await fetch(target, init);
-    const body = await upstreamRes.arrayBuffer();
-    return new NextResponse(body, {
-      status: upstreamRes.status,
-      headers: {
-        "content-type": upstreamRes.headers.get("content-type") || "application/json",
-      },
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "BACKEND_UNAVAILABLE", message: "Backend service unavailable." },
-      { status: 503 },
-    );
   }
+
+  return NextResponse.json(
+    { error: "BACKEND_UNAVAILABLE", message: "Backend service unavailable." },
+    { status: 503 },
+  );
 }
 
 export const GET = handle;
