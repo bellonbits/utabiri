@@ -39,8 +39,12 @@ export function FeaturedCarousel() {
                   title: n.title,
                   body: n.summary || `${n.source} live report covering ${n.category} developments across Kenya.`,
                   category: n.category === "Business" ? "Markets" : n.category === "Politics" ? "Macro" : "Trade",
-                  kind: "commentary",
-                  sentiment: "neutral",
+                  kind: "commentary" as const,
+                  sentiment: "neutral" as const,
+                  related_commodity: null,
+                  related_indicator: null,
+                  sources: [n.source],
+                  generated_by: "AI" as const,
                   created_at: n.published || new Date().toISOString(),
                 }))
               );
