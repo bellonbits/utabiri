@@ -14,8 +14,18 @@ const STATUS_CLS: Record<string, string> = {
 };
 
 export default async function BillsPage() {
-  const res = await fetch(`${serverApiUrl()}/bills`, { cache: "no-store" }).catch(() => null);
-  const items: ApiBillSummary[] = res && res.ok ? (await res.json()).items : [];
+  const res = await fetch(`${serverApiUrl()}/bills`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => null);
+  let items: ApiBillSummary[] = [];
+  if (res && res.ok) {
+    try {
+      items = (await res.json()).items || [];
+    } catch {
+      items = [];
+    }
+  }
 
   return (
     <div className="min-h-dvh">
