@@ -3,27 +3,26 @@
 import Link from "next/link";
 import {
   ActivityIcon,
-  ArrowUpRightIcon,
   BasketballIcon,
-  CricketIcon,
   FootballIcon,
-  RugbyIcon,
   TennisIcon,
   TrophyIcon,
-  VirtualsIcon,
 } from "@/components/icons";
 
 const SPORTS = [
+  { id: "all", name: "All Sports", Icon: TrophyIcon },
   { id: "football", name: "Football", Icon: FootballIcon },
   { id: "basketball", name: "Basketball", Icon: BasketballIcon },
   { id: "tennis", name: "Tennis", Icon: TennisIcon },
-  { id: "rugby", name: "Rugby", Icon: RugbyIcon },
-  { id: "cricket", name: "Cricket", Icon: CricketIcon },
-  { id: "virtuals", name: "Virtuals", Icon: VirtualsIcon },
+  { id: "american-football", name: "American Football", Icon: TrophyIcon },
+  { id: "hockey", name: "Ice Hockey", Icon: TrophyIcon },
+  { id: "baseball", name: "Baseball", Icon: TrophyIcon },
+  { id: "motorsport", name: "Motorsport", Icon: TrophyIcon },
+  { id: "golf", name: "Golf", Icon: TrophyIcon },
 ];
 
 export function SportsNav({
-  activeSport = "football",
+  activeSport = "all",
   activeFilter = "all",
 }: {
   activeSport?: string;
@@ -38,7 +37,7 @@ export function SportsNav({
           className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 shrink-0 transition"
         >
           <ActivityIcon width={13} height={13} className="animate-pulse text-rose-600 dark:text-rose-400" />
-          <span>Live Now</span>
+          <span>Live Scores</span>
         </Link>
 
         {SPORTS.map(({ id, name, Icon }) => {
@@ -46,7 +45,7 @@ export function SportsNav({
           return (
             <Link
               key={id}
-              href={`/sports?sport=${id}`}
+              href={`/sports?sport=${id}&filter=${activeFilter}`}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shrink-0 transition border ${
                 isSelected
                   ? "border-[#0f172a] bg-[#0f172a] text-white dark:border-white dark:bg-white dark:text-[#0f172a]"
@@ -78,15 +77,7 @@ export function SportsNav({
             }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse" />
-            Live In-Play
-          </Link>
-          <Link
-            href={`/sports?sport=${activeSport}&filter=today`}
-            className={`whitespace-nowrap transition hover:text-[#0f172a] dark:hover:text-white ${
-              activeFilter === "today" ? "text-brand font-extrabold" : ""
-            }`}
-          >
-            Today
+            Live
           </Link>
           <Link
             href={`/sports?sport=${activeSport}&filter=upcoming`}
@@ -94,41 +85,21 @@ export function SportsNav({
               activeFilter === "upcoming" ? "text-brand font-extrabold" : ""
             }`}
           >
-            Upcoming
+            Fixtures
           </Link>
-        </div>
-
-        <Link
-          href="/predictor"
-          className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline shrink-0"
-        >
-          <span>Poisson Predictor</span>
-          <ArrowUpRightIcon width={13} height={13} />
-        </Link>
-      </div>
-
-      {/* Full-Width Dark Teal & Volt Lime Jackpot Strip */}
-      <div className="bg-[#042a27] text-white px-4 py-2 border-b border-line">
-        <div className="mx-auto max-w-screen-2xl flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <TrophyIcon width={16} height={16} className="text-[#d2ff3a] shrink-0" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#d2ff3a]">
-              Mega Jackpot
-            </span>
-            <span className="text-xs text-slate-200">
-              Prize Pool: <strong className="font-mono text-white">15,000,000 KES</strong> (13 Matches)
-            </span>
-          </div>
           <Link
-            href="/sports/jackpot"
-            className="inline-flex items-center gap-2 rounded-full bg-[#d2ff3a] hover:bg-[#dcff63] pl-3.5 pr-1.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0f172a] transition active:scale-95 shrink-0"
+            href={`/sports?sport=${activeSport}&filter=finished`}
+            className={`whitespace-nowrap transition hover:text-[#0f172a] dark:hover:text-white ${
+              activeFilter === "finished" ? "text-brand font-extrabold" : ""
+            }`}
           >
-            <span>Enter for 50 Coins</span>
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0f172a] text-white">
-              <ArrowUpRightIcon width={11} height={11} />
-            </span>
+            Results
           </Link>
         </div>
+
+        <span className="hidden sm:inline text-[11px] font-semibold text-mut">
+          Worldwide Sports Information
+        </span>
       </div>
     </div>
   );
