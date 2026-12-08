@@ -20,7 +20,7 @@ export type NseApiQuote = {
   changePct: number;
 };
 
-async function fromBackend(): Promise<NextResponse | null> {
+async function fromBackend(reasons: string[]): Promise<NextResponse | null> {
   const origins = process.env.BACKEND_ORIGIN
     ? [process.env.BACKEND_ORIGIN]
     : ["http://143.198.30.249:8001", "http://143.198.30.249:3100/backend"];
@@ -30,21 +30,26 @@ async function fromBackend(): Promise<NextResponse | null> {
         cache: "no-store",
         signal: AbortSignal.timeout(6000),
       });
-      if (!r.ok) continue;
+      if (!r.ok) {
+        reasons.push(`${backend}/nse: HTTP ${r.status}`);
+        continue;
+      }
       const data = await r.json();
       if (Array.isArray(data?.quotes) && data.quotes.length > 0) {
         return NextResponse.json(data, {
           headers: { "Cache-Control": "public, max-age=300" },
         });
       }
-    } catch {
-      // try next origin
+      reasons.push(`${backend}/nse: empty quotes`);
+    } catch (e) {
+      reasons.push(`${backend}/nse: ${e instanceof Error ? e.message : "fetch failed"}`);
     }
   }
   return null;
 }
 
 export async function GET() {
+  const reasons: string[] = [];
   try {
     const res = await fetch(SOURCE, {
       headers: {
@@ -56,10 +61,11 @@ export async function GET() {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
+      reasons.push(`afx.kwayisi.org: HTTP ${res.status}`);
       return (
-        (await fromBackend()) ??
+        (await fromBackend(reasons)) ??
         NextResponse.json(
-          { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+          { quotes: [], error: "NSE_UNAVAILABLE", details: reasons, source: "NSE Kenya", fetchedAt: new Date().toISOString() },
           { status: 503 },
         )
       );
@@ -83,10 +89,11 @@ export async function GET() {
     }
 
     if (quotes.length === 0) {
+      reasons.push(`afx.kwayisi.org: parsed 0 quotes (len=${html.length})`);
       return (
-        (await fromBackend()) ??
+        (await fromBackend(reasons)) ??
         NextResponse.json(
-          { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+          { quotes: [], error: "NSE_UNAVAILABLE", details: reasons, source: "NSE Kenya", fetchedAt: new Date().toISOString() },
           { status: 503 },
         )
       );
@@ -96,11 +103,12 @@ export async function GET() {
       { quotes, source: SOURCE, fetchedAt: new Date().toISOString() },
       { headers: { "Cache-Control": "public, max-age=300" } },
     );
-  } catch {
+  } catch (e) {
+    reasons.push(`afx.kwayisi.org: ${e instanceof Error ? e.message : "fetch failed"}`);
     return (
-      (await fromBackend()) ??
+      (await fromBackend(reasons)) ??
       NextResponse.json(
-        { quotes: [], error: "NSE_UNAVAILABLE", source: "NSE Kenya", fetchedAt: new Date().toISOString() },
+        { quotes: [], error: "NSE_UNAVAILABLE", details: reasons, source: "NSE Kenya", fetchedAt: new Date().toISOString() },
         { status: 503 },
       )
     );

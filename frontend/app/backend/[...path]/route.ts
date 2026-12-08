@@ -19,6 +19,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
 
   const reqBody = req.method !== "GET" && req.method !== "HEAD" ? await req.text() : undefined;
 
+  const errors: string[] = [];
   for (const base of UPSTREAMS) {
     const target = `${base}/${subpath}${qs}`;
     try {
@@ -29,7 +30,10 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       });
-      if (upstreamRes.status >= 500) continue;
+      if (upstreamRes.status >= 500) {
+        errors.push(`${base}: HTTP ${upstreamRes.status}`);
+        continue;
+      }
       const body = await upstreamRes.arrayBuffer();
       return new NextResponse(body, {
         status: upstreamRes.status,
@@ -37,13 +41,13 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
           "content-type": upstreamRes.headers.get("content-type") || "application/json",
         },
       });
-    } catch {
-      // try next upstream
+    } catch (e) {
+      errors.push(`${base}: ${e instanceof Error ? e.message : "fetch failed"}`);
     }
   }
 
   return NextResponse.json(
-    { error: "BACKEND_UNAVAILABLE", message: "Backend service unavailable." },
+    { error: "BACKEND_UNAVAILABLE", message: "Backend service unavailable.", details: errors },
     { status: 503 },
   );
 }
