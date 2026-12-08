@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const UPSTREAMS = process.env.BACKEND_ORIGIN
-  ? [process.env.BACKEND_ORIGIN]
-  : ["http://143.198.30.249:8001", "http://143.198.30.249:3100/backend"];
+const UPSTREAMS = Array.from(
+  new Set(
+    [
+      process.env.BACKEND_ORIGIN,
+      "http://143.198.30.249:8001",
+      "http://143.198.30.249:3100/backend",
+    ].filter((u): u is string => Boolean(u)),
+  ),
+);
 
 async function handle(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
