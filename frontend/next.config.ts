@@ -8,11 +8,11 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "upload.wikimedia.org" },
     ],
   },
-  // When BACKEND_ORIGIN is set (e.g. http://api:8000 in Docker), use it;
-  // otherwise proxy /backend/* to the live Utabiri FastAPI VPS so Vercel and local dev work out of the box.
+  // Inside Docker Compose (BACKEND_ORIGIN=http://api:8000), rewrite /backend/* directly.
+  // On Vercel and local dev, app/backend/[...path]/route.ts handles proxying + graceful fallbacks.
   async rewrites() {
-    const backend = process.env.BACKEND_ORIGIN || "http://143.198.30.249:3100/backend";
-    return [{ source: "/backend/:path*", destination: `${backend}/:path*` }];
+    if (!process.env.BACKEND_ORIGIN) return [];
+    return [{ source: "/backend/:path*", destination: `${process.env.BACKEND_ORIGIN}/:path*` }];
   },
 };
 
